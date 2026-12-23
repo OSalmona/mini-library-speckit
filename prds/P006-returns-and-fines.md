@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Status | Draft |
-| Version | 0.3 |
+| Version | 0.4 |
 | Last updated | 2026-12-23 |
 | Owner | Product owner — Mini Library |
 | Depends on | P001, P005 |
@@ -22,6 +22,8 @@ This PRD owns the decision of **when a book must come back and what happens if i
 | P006-D6 | Returns are recorded by a **librarian**, not by the member. | Product owner (2026-12-23, P001-D4) |
 | P006-D7 | v1 has **no fees for lost or damaged books** and **no fine waivers**. | Product owner (2026-12-23) |
 | P006-D8 | Members get **email reminders**: 2 days before the due date, and on every day a book is overdue. | Product owner (2026-12-23, P001-D7) |
+| P006-D9 | Reminder emails are sent once a day at **09:00 Cairo time**. | Product owner (2026-12-23) |
+| P006-D10 | Overdue emails continue **every day** until the book is returned; they don't slow down. | Product owner (2026-12-23) |
 
 ## Business rules
 
@@ -71,14 +73,14 @@ fine      = late_days × 5 EGP                 // FINE_PER_DAY = 5, configurable
 | P006-FR06 | Members see a **total outstanding fines** figure. |
 | P006-FR07 | **My Fines** lists each fine with: title, due date, return date, late days, amount, and status (`UNPAID` / `PAID`). |
 | P006-FR08 | A librarian can mark a fine **paid**. The system records who marked it and when. Marking the last unpaid fine lifts the borrowing block (BR-09, P005). |
-| P006-FR09 | Amounts show as "25 EGP" (or "25 ج.م" in Arabic) and are stored as whole numbers, never as floating-point values. |
+| P006-FR09 | Amounts show as "25 EGP" (or "٢٥ ج.م" in Arabic, P001-D9) and are stored as whole numbers, never as floating-point values. |
 
 ### Email reminders
 | ID | Requirement |
 |----|-------------|
 | P006-FR10 | **2 days before the due date**, email the member: title, due date, and "Late returns are fined 5 EGP per day." |
 | P006-FR11 | **On each day a loan is overdue**, email the member: title, days overdue, and fine so far. |
-| P006-FR12 | Reminders go to verified emails only, in the member's chosen language (P001-FR01). They are sent once per loan per day, at 09:00 Cairo time (P006-A1). |
+| P006-FR12 | Reminders go to verified emails only, in the member's chosen language (P001-FR01). They are sent once per loan per day, at 09:00 Cairo time (P006-D9). |
 | P006-FR13 | Reminders stop as soon as the loan is returned. |
 
 ## Acceptance criteria
@@ -91,16 +93,10 @@ fine      = late_days × 5 EGP                 // FINE_PER_DAY = 5, configurable
 - **P006-AC7** — **Given** a loan due 15 Jan, **then** a reminder email is sent on 13 Jan, and overdue emails on 16 Jan, 17 Jan and every day after until the book is returned.
 
 ## Assumptions
-These are new assumptions that follow from the decisions above. Confirm them or replace them.
-
-| ID | Assumption | Rationale |
-|----|-----------|-----------|
-| P006-A1 | Reminder emails are sent once a day at 09:00 Cairo time. | Predictable timing; avoids night-time emails. |
+None open.
 
 ## Open questions
-| ID | Question | Options | Default until answered |
-|----|----------|---------|------------------------|
-| P006-Q1 | Daily overdue emails could feel like spam on long overdue loans. Should they slow down after some time? | Every day, no limit · Daily for 7 days, then weekly | Every day, no limit (as decided) |
+None open.
 
 ## Out of scope (v1)
 - Online payment, waivers or discounts, fees for lost or damaged books, SMS reminders.
@@ -111,3 +107,4 @@ These are new assumptions that follow from the decisions above. Confirm them or 
 | 0.1 | 2026-12-23 | Created. |
 | 0.2 | 2026-12-23 | Renumbered to P006; owns BR-02 and BR-03. |
 | 0.3 | 2026-12-23 | Product owner decisions: no cap, pay in person, calendar days in Cairo time, librarian records returns, no lost-book fee or waiver, email reminders. Reminders section added. |
+| 0.4 | 2026-12-23 | Product owner decisions: 09:00 send time (D9), daily overdue emails with no slow-down (D10). No open items. |

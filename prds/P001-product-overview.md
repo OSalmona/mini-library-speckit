@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Status | Draft |
-| Version | 0.3 |
+| Version | 0.4 |
 | Last updated | 2026-12-23 |
 | Owner | Product owner — Mini Library |
 | Depends on | — |
@@ -21,6 +21,8 @@ Mini Library is a small library system. Members register, find books in the cata
 | P001-D5 | v1 is a **responsive web app** (desktop and mobile browsers) for **one library branch**. | Product owner (2026-12-23) |
 | P001-D6 | The UI is **bilingual: English and Arabic**, with a right-to-left layout for Arabic. | Product owner (2026-12-23) |
 | P001-D7 | Members receive **email reminders** about due and overdue books (behavior owned by P006). | Product owner (2026-12-23) |
+| P001-D8 | **Arabic is the default language** for every first-time visitor; users can switch to English. | Product owner (2026-12-23) |
+| P001-D9 | The Arabic UI shows numbers in **Arabic-Indic digits (٠-٩)**. Users may type either kind of digit. | Product owner (2026-12-23) |
 
 ## Problem statement
 A library needs to:
@@ -68,6 +70,8 @@ Visitor ──► Search catalogue (P003) ──► View book (P004)
 | P001-FR02 | The Arabic UI uses a right-to-left layout. |
 | P001-FR03 | The app is usable on screens 360 px wide and larger. |
 | P001-FR04 | Book data (titles, authors) is shown as entered and is not translated. |
+| P001-FR05 | A first-time visitor sees Arabic (P001-D8). |
+| P001-FR06 | Number fields (phone, National ID, ISBN, search) accept both 0-9 and ٠-٩ (P001-D9). |
 
 ## Glossary
 | Term | Meaning |
@@ -98,3 +102,4 @@ None open.
 | 0.1 | 2026-12-23 | Created from product brief. |
 | 0.2 | 2026-12-23 | Renumbered to P001; assumptions and questions moved in. |
 | 0.3 | 2026-12-23 | Product owner decisions: Librarian role, web app with one branch, English + Arabic, email reminders. Visitors can now browse the catalogue (P002-D3). |
+| 0.4 | 2026-12-23 | Product owner decisions: Arabic default language (D8), Arabic-Indic digits (D9). |

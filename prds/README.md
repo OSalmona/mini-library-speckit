@@ -17,20 +17,7 @@ If code, specs (`specs/`), or plans disagree with a PRD, **the PRD wins** until 
 | P007 | [Catalogue Management](P007-catalogue-management.md) | Librarians add books by hand, CSV, or ISBN auto-fill | Draft |
 
 ## Still open
-After the 2026-12-23 decision round, these items are still open. They are new items that came out of your decisions.
-
-| ID | Item | Current default |
-|----|------|-----------------|
-| P002-A1 | Phone must be an Egyptian mobile number (010/011/012/015) and need not be unique | as stated |
-| P002-A2 | Verification links expire after 24 hours, reset links after 1 hour | as stated |
-| P002-Q1 | Can members change their email, phone or National ID? | Email and phone yes; National ID by a librarian only |
-| P003-A1 | Arabic search treats letter variants (أ/إ/آ/ا, ة/ه, ى/ي) as the same and ignores diacritics | as stated |
-| P003-A2 | One category per book | as stated |
-| P006-A1 | Reminder emails sent daily at 09:00 Cairo time | as stated |
-| P006-Q1 | Should daily overdue emails slow down after a while? | Every day |
-| P007-A1 | ISBN auto-fill uses the Open Library API | as stated |
-| P007-A2 | A CSV row with an existing ISBN adds copies and never overwrites details | as stated |
-| P007-Q1 | Maximum CSV size | 10,000 rows |
+Nothing is open. Every assumption and question has a product-owner decision (2026-12-23). New items go in the PRD they belong to and are listed here.
 
 ## Business rules index
 
@@ -48,6 +35,7 @@ Business rules have **global IDs** (`BR-xx`) so they can be referenced anywhere,
 | BR-08 | Every copy belongs to exactly one book; ISBN is unique per book | [P007](P007-catalogue-management.md#business-rules) |
 | BR-09 | No borrowing while the member has any overdue book or unpaid fine | [P005](P005-borrowing.md#business-rules) |
 | BR-10 | One account per unique 14-digit National ID | [P002](P002-authentication.md#business-rules) |
+| BR-11 | One account per unique Egyptian mobile number | [P002](P002-authentication.md#business-rules) |
 
 ## Conventions
 

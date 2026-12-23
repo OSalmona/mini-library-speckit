@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Status | Draft |
-| Version | 0.2 |
+| Version | 0.3 |
 | Last updated | 2026-12-23 |
 | Owner | Product owner — Mini Library |
 | Depends on | P001 (Librarian role) |
@@ -18,6 +18,9 @@ This PRD owns the decision of **how books and copies get into the system**. Libr
 | P007-D2 | v1 includes a **CSV bulk import** of books and copies. | Product owner (2026-12-23) |
 | P007-D3 | v1 includes **ISBN auto-fill**: book details are fetched from an external book API. | Product owner (2026-12-23) |
 | P007-D4 | Retiring a book or copy is a **soft delete**: it is hidden from search, and its loan and fine history is kept. | Product owner (2026-12-23) |
+| P007-D5 | ISBN auto-fill uses **Open Library**, falling back to **Google Books** when Open Library finds nothing. | Product owner (2026-12-23) |
+| P007-D6 | A CSV row whose ISBN already exists **adds copies** and never changes the book's details. | Product owner (2026-12-23) |
+| P007-D7 | A CSV import may contain at most **10,000 rows**. | Product owner (2026-12-23) |
 
 ## Business rules
 
@@ -40,7 +43,7 @@ This PRD owns the decision of **how books and copies get into the system**. Libr
 ### Manual management
 | ID | Requirement |
 |----|-------------|
-| P007-FR01 | A librarian adds a book with **title**, **author(s)** and **ISBN** (required), and optionally category (P003-D3), publication year, description and cover image. |
+| P007-FR01 | A librarian adds a book with **title**, **author(s)** and **ISBN** (required), and optionally one or more categories (P003-D8), publication year, description and cover image. |
 | P007-FR02 | A book with an ISBN that already exists is rejected (BR-08). |
 | P007-FR03 | A librarian adds N copies to a book, and each copy gets a unique copy ID. |
 | P007-FR04 | A librarian can edit book details at any time. |
@@ -51,17 +54,19 @@ This PRD owns the decision of **how books and copies get into the system**. Libr
 ### ISBN auto-fill
 | ID | Requirement |
 |----|-------------|
-| P007-FR08 | When a librarian enters an ISBN, the system looks it up in the external book API (P007-A1) and fills in the title, authors, year, description and cover. |
+| P007-FR08 | When a librarian enters an ISBN, the system looks it up in Open Library, then Google Books (P007-D5), and fills in the title, authors, year, description and cover. |
 | P007-FR09 | The librarian reviews and can edit the fetched data before saving. Nothing is saved automatically. |
 | P007-FR10 | If the lookup fails or finds nothing, the librarian sees "No details found — please enter manually", and manual entry still works. |
 
 ### CSV bulk import
 | ID | Requirement |
 |----|-------------|
-| P007-FR11 | A librarian uploads a CSV file with columns: `isbn, title, authors, category, year, copies` (P007-A2). A downloadable template is provided. |
+| P007-FR11 | A librarian uploads a CSV file with columns: `isbn, title, authors, categories, year, copies`. Several authors or categories are separated by `;`. A downloadable template is provided. |
 | P007-FR12 | Before anything is saved, the system validates every row and shows a preview: rows that will be created, rows where copies will be **added** to an existing ISBN, and rows with errors and the reason. |
 | P007-FR13 | The librarian confirms the import. Valid rows are imported, error rows are skipped, and a downloadable error report is produced. |
 | P007-FR14 | The import accepts UTF-8 files with Arabic text. |
+| P007-FR15 | A file with more than 10,000 rows is rejected before validation, with a message to split it (P007-D7). |
+| P007-FR16 | A row whose ISBN exists adds `copies` copies and ignores its other columns (P007-D6). |
 
 ## Acceptance criteria
 - **P007-AC1** — **Given** I'm a librarian, **when** I add a book with a new ISBN and 3 copies, **then** search shows it as "3 of 3 copies available".
@@ -73,17 +78,10 @@ This PRD owns the decision of **how books and copies get into the system**. Libr
 - **P007-AC7** — **Given** I'm a member, **when** I open a catalogue management URL, **then** access is denied.
 
 ## Assumptions
-These are new assumptions that follow from the decisions above. Confirm them or replace them.
-
-| ID | Assumption | Rationale |
-|----|-----------|-----------|
-| P007-A1 | ISBN auto-fill uses the free **Open Library** API, with Google Books as an optional fallback. | Free, needs no contract, and covers most ISBNs. |
-| P007-A2 | In a CSV, a row with an existing ISBN **adds copies**; it never changes the book's details. | Importing should never silently overwrite data a librarian has fixed by hand. |
+None open.
 
 ## Open questions
-| ID | Question | Options | Default until answered |
-|----|----------|---------|------------------------|
-| P007-Q1 | Is there a maximum CSV size? | 1,000 rows · 10,000 rows · No limit | 10,000 rows |
+None open.
 
 ## Out of scope (v1)
 - Purchasing and acquisitions, supplier management, printing barcode labels.
@@ -93,3 +91,4 @@ These are new assumptions that follow from the decisions above. Confirm them or 
 |---------|------|--------|
 | 0.1 | 2026-12-23 | Created during the PRD review to fill the "where do books come from" gap. |
 | 0.2 | 2026-12-23 | Product owner decisions: in-app management, CSV import, ISBN auto-fill, soft delete. Status moved to Draft. |
+| 0.3 | 2026-12-23 | Product owner decisions: Open Library + Google Books (D5), CSV adds copies only (D6), 10,000-row limit (D7). No open items. |

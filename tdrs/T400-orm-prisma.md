@@ -6,7 +6,7 @@
 | Date | 2026-12-23 |
 | Deciders | Project owner |
 | Supersedes | — |
-| Related | T200, T300 |
+| Related | T200, T210, T300, T310 |
 
 ## Context
 Server-side code (T300) needs type-safe access to PostgreSQL (T200), a single source of truth for the schema, and repeatable migrations across dev, test and prod.
@@ -20,7 +20,7 @@ Server-side code (T300) needs type-safe access to PostgreSQL (T200), a single so
 | T400-R1 | `prisma/schema.prisma` is the single source of truth for tables, relations and enums. |
 | T400-R2 | Schema changes are made only with `prisma migrate dev`, which creates migration files committed to git. Production uses `prisma migrate deploy`. Never use `db push` against shared or production databases. |
 | T400-R3 | There is **one Prisma Client instance** per process, exported from `src/server/db.ts` and reused across hot reloads in development, with the global singleton pattern. |
-| T400-R4 | Prisma is imported **only** in `src/server/**` (queries and services) and scripts. Never in components or actions directly (T300-R6), and never in client code (T300-R11). |
+| T400-R4 | *Replaced by T310-R2: Prisma Client is imported only in `src/server/repositories/**`, `db.ts`, the seed and the Better Auth adapter.* ~~Prisma is imported **only** in `src/server/**` (queries and services) and scripts. Never in components or actions directly (T300-R6), and never in client code (T300-R11).~~ |
 | T400-R5 | Database features Prisma can't express, such as partial unique indexes (T200-R3), `CHECK` constraints and `pg_trgm` indexes (T200-R10), are added as **raw SQL inside a Prisma migration**, with a comment pointing to the TDR or BR. |
 | T400-R6 | Multi-step business operations (borrow P005-FR09, return with fine P006-FR02–FR03, CSV import P007-FR13) use `prisma.$transaction`. Borrowing uses an interactive transaction with row locking or `Serializable` isolation, and retries on serialization failure. |
 | T400-R7 | Money fields use `Int`, timestamps use `DateTime` (`timestamptz`), and statuses use Prisma `enum` (for example `LoanStatus`, `FineStatus`, `Role`). |
@@ -61,3 +61,5 @@ All resolved (2026-12-23):
 |------|--------|
 | 2026-12-23 | Created and accepted. |
 | 2026-12-23 | Open points resolved: version (R10), test DB (R11); categories many-to-many (R12). |
+| 2026-12-23 | R4 replaced by T310-R2 (repository layer). |
+| 2026-12-23 | R6: the choice between row locking and `SERIALIZABLE` is made in T210 (row locking at `READ COMMITTED`). |

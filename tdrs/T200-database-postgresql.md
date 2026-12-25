@@ -6,7 +6,7 @@
 | Date | 2026-12-23 |
 | Deciders | Project owner |
 | Supersedes | — |
-| Related | T400, T700, P002, P003, P005, P006, P007 |
+| Related | T210, T400, T700, P002, P003, P005, P006, P007 |
 
 ## Context
 The data is relational: members, books, copies, loans and fines, with strict rules between them.
@@ -65,3 +65,4 @@ All resolved (2026-12-23):
 |------|--------|
 | 2026-12-23 | Created and accepted. |
 | 2026-12-23 | Open points resolved: version (R9), search (R10), backups (R11); unique phone added (R12); hosting in T700. |
+| 2026-12-23 | R4: the choice between row locking and `SERIALIZABLE` is made in T210 (row locking at `READ COMMITTED`). |

@@ -3,8 +3,8 @@
 | Field | Value |
 |-------|-------|
 | Status | Draft |
-| Version | 0.4 |
-| Last updated | 2026-12-23 |
+| Version | 0.6 |
+| Last updated | 2026-12-25 |
 | Owner | Product owner — Mini Library |
 | Depends on | P001 |
 
@@ -28,6 +28,8 @@ This PRD owns the decision of **how people get access**. Anyone can browse the c
 | P002-D12 | Phone must be an **Egyptian mobile number** (11 digits starting 010/011/012/015) and is **unique** per account (BR-11). | Product owner (2026-12-23) |
 | P002-D13 | Verification links expire after **24 hours**; password-reset links after **1 hour**. | Product owner (2026-12-23) |
 | P002-D14 | Members can change their own **email** (re-verified) and **phone**. Only a **librarian** can correct a National ID. | Product owner (2026-12-23) |
+| P002-D15 | While an account is locked, login shows the same generic message as any failed login, so it never reveals that the account exists. | Product owner (2026-12-25) |
+| P002-D16 | When a lock expires, the failed-login count starts again from zero, so the user gets 5 new attempts. | Product owner (2026-12-25) |
 
 ## Business rules
 
@@ -78,7 +80,7 @@ Each account has a **unique Egyptian mobile number**. Registering, or changing t
 |----|-------------|
 | P002-FR11 | A user logs in with **email and password**. |
 | P002-FR12 | On failure, show the generic message "Invalid email or password". Never reveal which part was wrong. |
-| P002-FR13 | After 5 consecutive failed logins, the account locks for 15 minutes (P002-D9). |
+| P002-FR13 | After 5 consecutive failed logins, the account locks for 15 minutes (P002-D9). While it is locked, every login attempt, even with the correct password, shows the message from P002-FR12 (P002-D15). After the lock expires, the user has 5 new attempts (P002-D16). |
 | P002-FR14 | After login, the user returns to the page they came from, or the catalogue by default. |
 
 ### Password reset
@@ -102,7 +104,7 @@ Each account has a **unique Egyptian mobile number**. Registering, or changing t
 | P002-FR22 | Only a **librarian** can change a member's National ID (BR-10 still applies). The change is logged with who made it and when. |
 
 ## Non-functional requirements
-- Passwords are stored only as a strong salted hash (bcrypt or argon2): never in plain text and never logged.
+- Passwords are stored only as a strong salted hash (scrypt, bcrypt or argon2): never in plain text and never logged.
 - National ID and phone are personal data. They are visible only to the member and to librarians, and never appear in logs.
 - All traffic uses HTTPS. Login, registration, resend-verification and reset endpoints are rate-limited.
 - All emails are sent in the user's chosen language (P001-FR01).
@@ -118,6 +120,8 @@ Each account has a **unique Egyptian mobile number**. Registering, or changing t
 - **P002-AC8** — **Given** I'm not logged in, **when** I open the catalogue, **then** I can search and view books.
 - **P002-AC9** — **Given** phone 01012345678 is already registered, **when** I register with it, **then** I see "An account with this phone number already exists."
 - **P002-AC10** — **Given** I change my email, **then** I must verify the new email before I can borrow again.
+- **P002-AC11** — **Given** 5 consecutive failed logins, **when** I log in with the correct password within 15 minutes, **then** I see "Invalid email or password"; after 15 minutes the correct password works.
+- **P002-AC12** — **Given** my account's lock has expired, **when** I enter one wrong password, **then** the account isn't locked again.
 
 ## Assumptions
 None open.
@@ -135,3 +139,5 @@ None open.
 | 0.2 | 2026-12-23 | Renumbered to P002; owns BR-05 and BR-07. |
 | 0.3 | 2026-12-23 | Product owner decisions: public browsing, email verification, password reset, phone and National ID fields, security defaults confirmed. BR-05 narrowed to borrowing; BR-10 added. New assumptions A1–A2 and question Q1. |
 | 0.4 | 2026-12-23 | Product owner decisions: unique Egyptian phone (BR-11), link expiry, profile editing. No open items. |
+| 0.5 | 2026-12-25 | Product owner decision: scrypt added to the accepted password hashes, to match T500-R9. |
+| 0.6 | 2026-12-25 | Product owner decisions: generic message while locked (D15), 5 new attempts after a lock expires (D16). |

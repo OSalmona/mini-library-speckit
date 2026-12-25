@@ -1,7 +1,7 @@
 # Mini Library — Technical Decision Records (TDRs)
 
 This folder records every **technical decision** for the Mini Library system: what was chosen, why, what else was considered, and what follows from it.
-Product requirements live in [`../prds/`](../prds/README.md). TDRs decide **how** those requirements are built.
+Product requirements live in [`../prds/`](../prds/README.md). TDRs decide **how** those requirements are built. The overall architecture is explained in [`../Engineering/`](../Engineering/README.md).
 
 If code disagrees with an accepted TDR, the TDR wins until it is superseded by a new one.
 
@@ -12,11 +12,15 @@ If code disagrees with an accepted TDR, the TDR wins until it is superseded by a
 | T100 | [Framework — Next.js 16](T100-framework-nextjs.md) | Build the app on Next.js 16 (App Router), scaffolded with `create-next-app` | Accepted |
 | T110 | [UI & i18n — Tailwind, shadcn/ui, next-intl](T110-ui-and-i18n.md) | Tailwind + shadcn/ui; next-intl for EN/AR with RTL through logical utilities | Accepted |
 | T200 | [Database — PostgreSQL](T200-database-postgresql.md) | PostgreSQL is the only database | Accepted |
+| T210 | [Concurrency — row locking](T210-concurrency-row-locking.md) | `READ COMMITTED` + explicit row locks, constraints as backstop, retry on conflict; no `SERIALIZABLE` | Accepted |
 | T300 | [Backend — Full-stack Next.js with Server Actions](T300-backend-server-actions.md) | All mutations are Server Actions; no API routes or Route Handlers for app operations | Accepted |
+| T310 | [Three-tier layered architecture](T310-three-tier-architecture.md) | App Router → Server Actions → Services → Repositories; only repositories use Prisma | Accepted |
 | T400 | [ORM — Prisma](T400-orm-prisma.md) | Prisma for schema, migrations and data access | Accepted |
 | T500 | [Authentication — Better Auth](T500-authentication-better-auth.md) | Better Auth + Prisma adapter, called only from Server Actions | Accepted |
+| T510 | [Login lockout and rate limiting](T510-login-lockout-and-rate-limiting.md) | Lockout in the auth service; our own per-IP limiter in PostgreSQL | Accepted |
 | T600 | [Email — SMTP via Nodemailer](T600-email-smtp-nodemailer.md) | Provider-neutral SMTP; Mailpit locally | Accepted |
 | T700 | [Deployment — Docker Compose on own server](T700-deployment-docker.md) | VPS with app, db, cron, backup and Caddy containers | Accepted |
+| T800 | [Validation — Zod](T800-validation-zod.md) | Zod schemas validate all input at the boundary; errors are message keys | Accepted |
 
 ## Still open
 Everything else is decided. These are deliberately **deferred** and must be settled **before go-live**:
@@ -33,8 +37,8 @@ Everything else is decided. These are deliberately **deferred** and must be sett
 
 ### Numbering
 - TDRs are numbered in **steps of 100**: `T100`, `T200`, `T300`, …
-- The next new top-level decision takes the next free hundred (currently `T800`).
-- A follow-up decision that refines an existing one can take a number inside its block. For example, `T210` could cover Postgres hosting under T200, and `T410` could cover the migration workflow under T400. This keeps related decisions together.
+- The next new top-level decision takes the next free hundred (currently `T900`).
+- A follow-up decision that refines an existing one can take a number inside its block. For example, `T220` could cover Postgres hosting under T200, and `T410` could cover the migration workflow under T400. This keeps related decisions together.
 - Numbers are **never reused**, even when a TDR is superseded or rejected.
 - File name: `T<number>-short-kebab-name.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md).
 

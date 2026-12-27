@@ -46,7 +46,7 @@ description: "Task list for the Bilingual Foundation feature"
 - [x] T011 Register the next-intl plugin in `next.config.ts` and add `e2e.tsx` to `pageExtensions` only when `E2E=1`, keeping the existing options (depends on T009)
 - [x] T012 Replace the dark-mode rules in `src/app/globals.css` with one light theme and `color-scheme: light`, and use the IBM Plex font variables (FR-022)
 - [x] T013 Replace `src/app/layout.tsx` and `src/app/page.tsx` with the root layout `src/app/[locale]/layout.tsx` and a minimal `src/app/[locale]/page.tsx`: `lang`, `dir`, IBM Plex fonts, `generateStaticParams`, translated metadata and the message provider (depends on T009-T012)
-- [ ] T014 [P] Create `playwright.config.ts` with Chromium, Firefox and WebKit projects, run against a production build with `E2E=1`; confirm that the start command works with `output: "standalone"`
+- [X] T014 [P] Create `playwright.config.ts` with Chromium, Firefox and WebKit projects, run against a production build with `E2E=1`; confirm that the start command works with `output: "standalone"`
 - [x] T015 [P] Create shared helpers in `tests/e2e/helpers.ts`: a WCAG 2.2 AA axe check, a horizontal-overflow check, and the 360 px and desktop viewports
 
 **Checkpoint**: `/ar` and `/en` render with the correct language and direction, and Playwright starts.
@@ -167,7 +167,7 @@ description: "Task list for the Bilingual Foundation feature"
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T061 Run all automated checks in `specs/001-bilingual-foundation/quickstart.md` together, with end-to-end tests in all three engines, and fix any failure
+- [X] T061 Run all automated checks in `specs/001-bilingual-foundation/quickstart.md` together, with end-to-end tests in all three engines, and fix any failure
 - [ ] T062 Do the manual scenarios in `specs/001-bilingual-foundation/quickstart.md` in both languages, including the keyboard and 360 px checks, and time a clean setup against SC-006
 - [ ] T063 [P] Ask an Arabic reader to review `messages/ar.json`, and apply their corrections
 - [x] T064 [P] Add the accessibility, light-theme and browser requirements (FR-021 to FR-023) to `prds/P001-product-overview.md`

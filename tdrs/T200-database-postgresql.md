@@ -66,3 +66,4 @@ All resolved (2026-12-23):
 | 2026-12-23 | Created and accepted. |
 | 2026-12-23 | Open points resolved: version (R9), search (R10), backups (R11); unique phone added (R12); hosting in T700. |
 | 2026-12-23 | R4: the choice between row locking and `SERIALIZABLE` is made in T210 (row locking at `READ COMMITTED`). |
+| 2026-12-27 | R9: the version choice is superseded by T410 (PostgreSQL 18). |

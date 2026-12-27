@@ -16,6 +16,7 @@ If code disagrees with an accepted TDR, the TDR wins until it is superseded by a
 | T300 | [Backend — Full-stack Next.js with Server Actions](T300-backend-server-actions.md) | All mutations are Server Actions; no API routes or Route Handlers for app operations | Accepted |
 | T310 | [Three-tier layered architecture](T310-three-tier-architecture.md) | App Router → Server Actions → Services → Repositories; only repositories use Prisma | Accepted |
 | T400 | [ORM — Prisma](T400-orm-prisma.md) | Prisma for schema, migrations and data access | Accepted |
+| T410 | [Versions — Prisma 7 and PostgreSQL 18](T410-prisma-7-and-postgresql-18.md) | Pin Prisma 7 and PostgreSQL 18 instead of the latest majors | Accepted |
 | T500 | [Authentication — Better Auth](T500-authentication-better-auth.md) | Better Auth + Prisma adapter, called only from Server Actions | Accepted |
 | T510 | [Login lockout and rate limiting](T510-login-lockout-and-rate-limiting.md) | Lockout in the auth service; our own per-IP limiter in PostgreSQL | Accepted |
 | T600 | [Email — SMTP via Nodemailer](T600-email-smtp-nodemailer.md) | Provider-neutral SMTP; Mailpit locally | Accepted |

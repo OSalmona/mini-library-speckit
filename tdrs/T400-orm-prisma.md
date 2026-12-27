@@ -63,3 +63,4 @@ All resolved (2026-12-23):
 | 2026-12-23 | Open points resolved: version (R10), test DB (R11); categories many-to-many (R12). |
 | 2026-12-23 | R4 replaced by T310-R2 (repository layer). |
 | 2026-12-23 | R6: the choice between row locking and `SERIALIZABLE` is made in T210 (row locking at `READ COMMITTED`). |
+| 2026-12-27 | R10: the version choice is superseded by T410 (Prisma 7). |

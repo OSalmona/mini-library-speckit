@@ -73,7 +73,7 @@ Checked on 2026-12-27 against the installed Next.js 16.5.3 docs, the npm registr
 
 - **Decision**: One `no-restricted-imports` block per folder, covering `@/` aliases and relative paths. `no-restricted-syntax` rejects physical utilities, including variants such as `sm:-ml-2`. A Vitest test compares message keys, and typed next-intl messages catch unknown keys at typecheck.
 - **`server-only`**: a `no-restricted-syntax` rule for `src/server/**` rejects a file that doesn't import it.
-- **Rationale**: No extra plugins. Later ESLint blocks replace the options of earlier ones for the same rule, so each folder needs its complete list. Fixtures in `tests/lint/` prove that each rule fails when it should (SC-004).
+- **Rationale**: No extra plugins. Later ESLint blocks replace the options of earlier ones for the same rule, so each folder needs its complete list. Code samples in `tests/lint/` prove that each rule fails when it should (SC-004).
 
 ## R13. Continuous integration
 

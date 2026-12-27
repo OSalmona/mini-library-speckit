@@ -10,17 +10,38 @@ Next.js 16 (App Router, Server Actions) · PostgreSQL · Prisma · Better Auth �
 
 ## Getting started
 
-Requirements: Node.js 26 (see `.nvmrc`) and pnpm.
+You need Node.js 26 (see `.nvmrc`), pnpm 12, Docker with Compose, and internet access for the first build, which downloads the fonts.
 
 ```bash
-nvm use          # Node version from .nvmrc
-pnpm install
-pnpm dev         # http://localhost:3000
+nvm use                  # Node version from .nvmrc
+pnpm install             # also generates the Prisma Client
+cp .env.example .env     # local settings; no changes needed
+pnpm services:up         # starts PostgreSQL and Mailpit, and waits until they are ready
+pnpm db:migrate          # creates the database structure
+pnpm dev                 # http://localhost:3000
 ```
+
+The app opens in Arabic. Every email it sends arrives in the local inbox at http://localhost:8025. To stop the services, run `docker compose stop`.
+
+If the app exits at startup, a setting in `.env` is missing or malformed. The message names it.
+
+## Scripts
 
 | Script | Does |
 |--------|------|
 | `pnpm dev` | Start the dev server (Turbopack) |
 | `pnpm build` | Production build (standalone output, T100-R9) |
 | `pnpm start` | Run the production build |
-| `pnpm lint` | ESLint |
+| `pnpm lint` | ESLint, including the layer and right-to-left rules |
+| `pnpm typecheck` | Generate route types and run TypeScript |
+| `pnpm test:unit` | Unit, message and lint-rule tests; needs no services |
+| `pnpm test:db` | Database and email tests; needs the services |
+| `pnpm test:e2e` | End-to-end tests in Chromium, Firefox and WebKit |
+| `pnpm services:up` | Start PostgreSQL and Mailpit |
+| `pnpm db:migrate` | Apply migrations, or create one after a schema change |
+
+Before the first end-to-end run, install the browsers with `pnpm exec playwright install --with-deps`.
+
+`pnpm test:db` **erases** the database named in `.env.test`. It refuses to run unless that name ends in `_test`.
+
+Every pull request runs the same checks in GitHub Actions.

@@ -25,10 +25,10 @@ description: "Task list for the Bilingual Foundation feature"
 **Purpose**: Dependencies, tools and a clean starting point
 
 - [x] T001 Confirm the project owner has accepted `tdrs/T410-prisma-7-and-postgresql-18.md`; when they have, set its status to `Accepted` there and in `tdrs/README.md`. Stop here until they do
-- [ ] T002 Add dependencies with pnpm in `package.json`: `next-intl`, `zod`, `server-only`, and dev dependencies `vitest`, `@playwright/test`, `@axe-core/playwright`; raise `@types/node` to `^26`; approve required install scripts in `pnpm-workspace.yaml`
-- [ ] T003 [P] Remove the starter SVGs `public/file.svg`, `public/globe.svg`, `public/next.svg`, `public/vercel.svg` and `public/window.svg`
-- [ ] T004 [P] Create `vitest.config.ts` with separate `unit` and `db` projects, the `@/` alias and a `server-only` stub in `tests/setup/server-only.ts`
-- [ ] T005 Add the scripts `typecheck` (generate route types, then `tsc --noEmit`), `test:unit`, `test:db` and `test:e2e` to `package.json` per `contracts/environment-and-checks.md`
+- [x] T002 Add dependencies with pnpm in `package.json`: `next-intl`, `zod`, `server-only`, and dev dependencies `vitest`, `@playwright/test`, `@axe-core/playwright`; raise `@types/node` to `^26`; approve required install scripts in `pnpm-workspace.yaml`
+- [x] T003 [P] Remove the starter SVGs `public/file.svg`, `public/globe.svg`, `public/next.svg`, `public/vercel.svg` and `public/window.svg`
+- [x] T004 [P] Create `vitest.config.mts` with separate `unit` and `db` projects, the `@/` alias and a `server-only` stub in `tests/setup/server-only.ts`
+- [x] T005 Add the scripts `typecheck` (generate route types, then `tsc --noEmit`), `test:unit`, `test:db` and `test:e2e` to `package.json` per `contracts/environment-and-checks.md`
 
 ---
 
@@ -38,16 +38,16 @@ description: "Task list for the Bilingual Foundation feature"
 
 **⚠️ CRITICAL**: User Stories 1-3 can't start until this phase is complete. User Story 4 needs only Phase 1.
 
-- [ ] T006 [P] Create `src/i18n/formats.ts` with the `integer` and `dateLong` formats per `contracts/shared-modules.md`, setting Arabic-Indic digits explicitly for `ar` (research R7)
-- [ ] T007 [P] Create `messages/ar.json` and `messages/en.json` with the product name, page metadata and skip-link text
-- [ ] T008 [P] Create `src/i18n/routing.ts` (locales `ar` and `en`, default `ar`, always prefixed, `localeDetection: false`, `localeCookie: false`) and `src/i18n/navigation.ts`
-- [ ] T009 Create `src/i18n/request.ts`: read `locale` from `next/root-params`, honour an explicit locale, call `notFound()` for unknown values, and set messages, formats and the `Africa/Cairo` time zone (depends on T006-T008)
-- [ ] T010 Add typed locales, messages and formats in `src/i18n/types.d.ts`, so unknown keys fail typecheck (depends on T009)
-- [ ] T011 Register the next-intl plugin in `next.config.ts` and add `e2e.tsx` to `pageExtensions` only when `E2E=1`, keeping the existing options (depends on T009)
-- [ ] T012 Replace the dark-mode rules in `src/app/globals.css` with one light theme and `color-scheme: light`, and use the IBM Plex font variables (FR-022)
-- [ ] T013 Replace `src/app/layout.tsx` and `src/app/page.tsx` with the root layout `src/app/[locale]/layout.tsx` and a minimal `src/app/[locale]/page.tsx`: `lang`, `dir`, IBM Plex fonts, `generateStaticParams`, translated metadata and the message provider (depends on T009-T012)
+- [x] T006 [P] Create `src/i18n/formats.ts` with the `integer` and `dateLong` formats per `contracts/shared-modules.md`, setting Arabic-Indic digits explicitly for `ar` (research R7)
+- [x] T007 [P] Create `messages/ar.json` and `messages/en.json` with the product name, page metadata and skip-link text
+- [x] T008 [P] Create `src/i18n/routing.ts` (locales `ar` and `en`, default `ar`, always prefixed, `localeDetection: false`, `localeCookie: false`) and `src/i18n/navigation.ts`
+- [x] T009 Create `src/i18n/request.ts`: read `locale` from `next/root-params`, honour an explicit locale, call `notFound()` for unknown values, and set messages, formats and the `Africa/Cairo` time zone (depends on T006-T008)
+- [x] T010 Add typed locales, messages and formats in `src/i18n/types.d.ts`, so unknown keys fail typecheck (depends on T009)
+- [x] T011 Register the next-intl plugin in `next.config.ts` and add `e2e.tsx` to `pageExtensions` only when `E2E=1`, keeping the existing options (depends on T009)
+- [x] T012 Replace the dark-mode rules in `src/app/globals.css` with one light theme and `color-scheme: light`, and use the IBM Plex font variables (FR-022)
+- [x] T013 Replace `src/app/layout.tsx` and `src/app/page.tsx` with the root layout `src/app/[locale]/layout.tsx` and a minimal `src/app/[locale]/page.tsx`: `lang`, `dir`, IBM Plex fonts, `generateStaticParams`, translated metadata and the message provider (depends on T009-T012)
 - [ ] T014 [P] Create `playwright.config.ts` with Chromium, Firefox and WebKit projects, run against a production build with `E2E=1`; confirm that the start command works with `output: "standalone"`
-- [ ] T015 [P] Create shared helpers in `tests/e2e/helpers.ts`: a WCAG 2.2 AA axe check, a horizontal-overflow check, and the 360 px and desktop viewports
+- [x] T015 [P] Create shared helpers in `tests/e2e/helpers.ts`: a WCAG 2.2 AA axe check, a horizontal-overflow check, and the 360 px and desktop viewports
 
 **Checkpoint**: `/ar` and `/en` render with the correct language and direction, and Playwright starts.
 
@@ -61,17 +61,17 @@ description: "Task list for the Bilingual Foundation feature"
 
 ### Tests for User Story 1
 
-- [ ] T016 [P] [US1] Write `tests/e2e/first-visit.spec.ts`: `/` opens `/ar` for each browser preference, `lang` and `dir` are correct in both locales, and a path without a locale keeps its query when redirected
-- [ ] T017 [P] [US1] Write `tests/e2e/shell.spec.ts`: header, navigation, skip link and `aria-current` in both locales, no overflow at 360 px, no axe violations, and a light theme when the device prefers dark
-- [ ] T018 [P] [US1] Write `tests/unit/formats.test.ts`: `integer` and `dateLong` match the table in `contracts/shared-modules.md` for both locales
+- [x] T016 [P] [US1] Write `tests/e2e/first-visit.spec.ts`: `/` opens `/ar` for each browser preference, `lang` and `dir` are correct in both locales, and a path without a locale keeps its query when redirected
+- [x] T017 [P] [US1] Write `tests/e2e/shell.spec.ts`: header, navigation, skip link and `aria-current` in both locales, no overflow at 360 px, no axe violations, and a light theme when the device prefers dark
+- [x] T018 [P] [US1] Write `tests/unit/formats.test.ts`: `integer` and `dateLong` match the table in `contracts/shared-modules.md` for both locales
 
 ### Implementation for User Story 1
 
-- [ ] T019 [US1] Create `src/proxy.ts`: redirect (307) addresses without a supported locale to `ar`, keep path and query, never read `Accept-Language`, and skip only the paths listed in `contracts/routing-and-locale.md`
-- [ ] T020 [P] [US1] Add the home and navigation messages to `messages/ar.json` and `messages/en.json`
-- [ ] T021 [P] [US1] Create `src/components/main-nav.tsx` with the home link only and `aria-current="page"` (FR-009)
-- [ ] T022 [US1] Create `src/components/site-header.tsx` with the product name and navigation, then add it, the skip link and `<main>` to `src/app/[locale]/layout.tsx` (depends on T020, T021)
-- [ ] T023 [US1] Build the short welcome page in `src/app/[locale]/page.tsx` (depends on T020)
+- [x] T019 [US1] Create `src/proxy.ts`: redirect (307) addresses without a supported locale to `ar`, keep path and query, never read `Accept-Language`, and skip only the paths listed in `contracts/routing-and-locale.md`
+- [x] T020 [P] [US1] Add the home and navigation messages to `messages/ar.json` and `messages/en.json`
+- [x] T021 [P] [US1] Create `src/components/main-nav.tsx` with the home link only and `aria-current="page"` (FR-009)
+- [x] T022 [US1] Create `src/components/site-header.tsx` with the product name and navigation, then add it, the skip link and `<main>` to `src/app/[locale]/layout.tsx` (depends on T020, T021)
+- [x] T023 [US1] Build the short welcome page in `src/app/[locale]/page.tsx` (depends on T020)
 
 **Checkpoint**: T016-T018 pass in all three engines. This is the MVP.
 
@@ -85,20 +85,20 @@ description: "Task list for the Bilingual Foundation feature"
 
 ### Tests for User Story 2
 
-- [ ] T024 [P] [US2] Write `tests/unit/locale-schema.test.ts`: valid and invalid locales, and return paths including `//host`, a full URL, a backslash and a path without a leading `/`
-- [ ] T025 [P] [US2] Write `tests/unit/set-locale-action.test.ts`: result shape for an invalid locale, the fallback for an invalid return path, and the cookie attributes
-- [ ] T026 [P] [US2] Write `tests/e2e/language-switch.spec.ts`: path and query are kept, the choice survives a new browser session, switching back works, a shared link leaves the choice unchanged, an invalid cookie means Arabic, the switcher works by keyboard, and it works without JavaScript
+- [x] T024 [P] [US2] Write `tests/unit/locale-schema.test.ts`: valid and invalid locales, and return paths including `//host`, a full URL, a backslash and a path without a leading `/`
+- [x] T025 [P] [US2] Write `tests/unit/set-locale-action.test.ts`: result shape for an invalid locale, the fallback for an invalid return path, and the cookie attributes
+- [x] T026 [P] [US2] Write `tests/e2e/language-switch.spec.ts`: path and query are kept, the choice survives a new browser session, switching back works, a shared link leaves the choice unchanged, an invalid cookie means Arabic, the switcher works by keyboard, and it works without JavaScript
 
 ### Implementation for User Story 2
 
-- [ ] T027 [P] [US2] Create `src/lib/action-result.ts` with `FieldErrors` and `ActionResult` per `contracts/shared-modules.md`
-- [ ] T028 [P] [US2] Write `tests/unit/to-field-errors.test.ts`, then create `src/lib/schemas/errors.ts` with `toFieldErrors()` per `contracts/shared-modules.md`
-- [ ] T029 [US2] Create `src/lib/schemas/locale.ts`, enforcing `data-model.md` `Language preference.Allowed values` and the `returnTo` rule in `contracts/routing-and-locale.md`
-- [ ] T030 [US2] Create the public action `setLocaleAction` in `src/actions/locale.ts`, writing the cookie defined by `data-model.md` `Language preference.Cookie`, `Language preference.Lifetime` and `Language preference.Written by`; mark it as public in a comment (depends on T027-T029)
-- [ ] T031 [US2] Read the remembered choice in `src/proxy.ts` per `data-model.md` `Language preference.Read by` and `Language preference.Allowed values`
-- [ ] T032 [P] [US2] Set up shadcn/ui with its RTL option in `components.json`, add only `src/components/ui/button.tsx`, and check that `src/app/globals.css` still has no dark theme
-- [ ] T033 [P] [US2] Add the switcher and validation messages to `messages/ar.json` and `messages/en.json`
-- [ ] T034 [US2] Create `src/components/language-switcher.tsx` as a form that submits the current path and query, with the target language's own name marked with its `lang`; add it to `src/components/site-header.tsx` inside the `Suspense` boundary that Cache Components needs (depends on T030, T032, T033)
+- [x] T027 [P] [US2] Create `src/lib/action-result.ts` with `FieldErrors` and `ActionResult` per `contracts/shared-modules.md`
+- [x] T028 [P] [US2] Write `tests/unit/to-field-errors.test.ts`, then create `src/lib/schemas/errors.ts` with `toFieldErrors()` per `contracts/shared-modules.md`
+- [x] T029 [US2] Create `src/lib/schemas/locale.ts`, enforcing `data-model.md` `Language preference.Allowed values` and the `returnTo` rule in `contracts/routing-and-locale.md`
+- [x] T030 [US2] Create the public action `setLocaleAction` in `src/actions/locale.ts`, writing the cookie defined by `data-model.md` `Language preference.Cookie`, `Language preference.Lifetime` and `Language preference.Written by`; mark it as public in a comment (depends on T027-T029)
+- [x] T031 [US2] Read the remembered choice in `src/proxy.ts` per `data-model.md` `Language preference.Read by` and `Language preference.Allowed values`
+- [x] T032 [P] [US2] Set up shadcn/ui with its RTL option in `components.json`, add only `src/components/ui/button.tsx`, and check that `src/app/globals.css` still has no dark theme
+- [x] T033 [P] [US2] Add the switcher and validation messages to `messages/ar.json` and `messages/en.json`
+- [x] T034 [US2] Create `src/components/language-switcher.tsx` as a form that submits the current path and query, with the target language's own name marked with its `lang`; add it to `src/components/site-header.tsx` inside the `Suspense` boundary that Cache Components needs (depends on T030, T032, T033)
 
 **Checkpoint**: T024-T026 pass, and User Story 1 still passes.
 
@@ -112,16 +112,16 @@ description: "Task list for the Bilingual Foundation feature"
 
 ### Tests for User Story 3
 
-- [ ] T035 [P] [US3] Write `tests/e2e/not-found.spec.ts`: `/ar/unknown`, `/en/unknown`, `/fr/books` and `/unknown.txt` show the right language with status 404 and a home link; include axe and 360 px checks, and the switcher
-- [ ] T036 [P] [US3] Write `tests/e2e/error-page.spec.ts`: the failure page shows translated text, retry and a home link in both locales, never shows the thrown message, and passes axe and 360 px checks; include the switcher
+- [x] T035 [P] [US3] Write `tests/e2e/not-found.spec.ts`: `/ar/unknown`, `/en/unknown`, `/fr/books` and `/unknown.txt` show the right language with status 404 and a home link; include axe and 360 px checks, and the switcher
+- [x] T036 [P] [US3] Write `tests/e2e/error-page.spec.ts`: the failure page shows translated text, retry and a home link in both locales, never shows the thrown message, and passes axe and 360 px checks; include the switcher
 
 ### Implementation for User Story 3
 
-- [ ] T037 [US3] Add the not-found and error messages to `messages/ar.json` and `messages/en.json`
-- [ ] T038 [P] [US3] Create `src/app/[locale]/not-found.tsx` and `src/app/[locale]/[...rest]/page.tsx`, which calls `notFound()`
-- [ ] T039 [P] [US3] Create `src/app/[locale]/error.tsx` using `retry()`, and pass its messages through the provider in `src/app/[locale]/layout.tsx`
-- [ ] T040 [P] [US3] Create `src/app/global-error.tsx` with its own document, styles, language from the address and an Arabic fallback; test in `tests/unit/global-error.test.tsx` that it shows Arabic, English and the fallback, and never the error message
-- [ ] T041 [US3] Create `src/app/[locale]/e2e-error/page.e2e.tsx`, which throws at request time, and confirm that a build without `E2E=1` doesn't contain the route (depends on T039)
+- [x] T037 [US3] Add the not-found and error messages to `messages/ar.json` and `messages/en.json`
+- [x] T038 [P] [US3] Create `src/app/[locale]/not-found.tsx` and `src/app/[locale]/[...rest]/page.tsx`, which calls `notFound()`
+- [x] T039 [P] [US3] Create `src/app/[locale]/error.tsx` using `retry()`, and pass its messages through the provider in `src/app/[locale]/layout.tsx`
+- [x] T040 [P] [US3] Create `src/app/global-error.tsx` with its own document, styles, language from the address and an Arabic fallback; test in `tests/unit/global-error.test.tsx` that it shows Arabic, English and the fallback, and never the error message
+- [x] T041 [US3] Create `src/app/[locale]/e2e-error/page.e2e.tsx`, which throws at request time, and confirm that a build without `E2E=1` doesn't contain the route (depends on T039)
 
 **Checkpoint**: T035 and T036 pass, and User Stories 1 and 2 still pass.
 
@@ -135,31 +135,31 @@ description: "Task list for the Bilingual Foundation feature"
 
 ### Services, settings and database
 
-- [ ] T042 [US4] Add `prisma@^7`, `@prisma/client@^7`, `@prisma/adapter-pg@^7`, `nodemailer` and their types to `package.json`, and approve required install scripts in `pnpm-workspace.yaml`
-- [ ] T043 [P] [US4] Create `docker-compose.yml` with `postgres:18` and `axllent/mailpit:v1.35`, health checks, a data volume in the location PostgreSQL 18 expects, and ports on `127.0.0.1` only
-- [ ] T044 [P] [US4] Create `.env.example` and `.env.test` per `contracts/environment-and-checks.md`, and allow `.env.test` in `.gitignore`
-- [ ] T045 [P] [US4] Write `tests/unit/env.test.ts`: missing and malformed settings are named without values, SMTP user and password come together, and non-local SMTP hosts are refused outside production
-- [ ] T046 [US4] Create `src/server/env.ts`, and `src/instrumentation.ts` that loads it at startup; confirm that the server exits when a setting is missing; make the server in `playwright.config.ts` load `.env.test` (depends on T044, T045)
-- [ ] T047 [US4] Create `prisma/schema.prisma` (no models) and `prisma.config.ts`, git-ignore `src/generated/`, and add the `postinstall` client generation, `services:up` and `db:migrate` scripts to `package.json` (depends on T042-T044)
-- [ ] T048 [US4] Create the migration `prisma/migrations/<timestamp>_enable_extensions/migration.sql` for `citext` and `pg_trgm`, citing T200-R10 and T200-R12 (depends on T047)
-- [ ] T049 [US4] Create the single Prisma Client in `src/server/db.ts`, importing `server-only` (depends on T046, T047)
+- [x] T042 [US4] Add `prisma@^7`, `@prisma/client@^7`, `@prisma/adapter-pg@^7`, `nodemailer` and their types to `package.json`, and approve required install scripts in `pnpm-workspace.yaml`
+- [x] T043 [P] [US4] Create `docker-compose.yml` with `postgres:18` and `axllent/mailpit:v1.35`, health checks, a data volume in the location PostgreSQL 18 expects, and ports on `127.0.0.1` only
+- [x] T044 [P] [US4] Create `.env.example` and `.env.test` per `contracts/environment-and-checks.md`, and allow `.env.test` in `.gitignore`
+- [x] T045 [P] [US4] Write `tests/unit/env.test.ts`: missing and malformed settings are named without values, SMTP user and password come together, and non-local SMTP hosts are refused outside production
+- [x] T046 [US4] Create `src/server/env.ts` and `src/server/env-schema.ts`, and `src/instrumentation.ts` that loads it at startup; confirm that the server exits when a setting is missing; make the server in `playwright.config.ts` load `.env.test` (depends on T044, T045)
+- [x] T047 [US4] Create `prisma/schema.prisma` (no models) and `prisma.config.ts`, git-ignore `src/generated/`, and add the `postinstall` client generation, `services:up` and `db:migrate` scripts to `package.json` (depends on T042-T044)
+- [x] T048 [US4] Create the migration `prisma/migrations/<timestamp>_enable_extensions/migration.sql` for `citext` and `pg_trgm`, citing T200-R10 and T200-R12 (depends on T047)
+- [x] T049 [US4] Create the single Prisma Client in `src/server/db.ts`, importing `server-only` (depends on T046, T047)
 
 ### Shared modules
 
-- [ ] T050 [P] [US4] Write `tests/unit/digits.test.ts` from the table in `contracts/shared-modules.md`, then create `src/lib/digits.ts`
-- [ ] T051 [US4] Create `tests/setup/db.ts`: load `.env.test`, refuse any database whose name doesn't end in `_test`, and reset it once per run (depends on T048)
-- [ ] T052 [US4] Write `tests/db/migration.test.ts` (both extensions exist) and `tests/db/transaction.test.ts`: commit, rollback on error, isolation level, a forced deadlock through Prisma queries and through raw SQL, a `loan_one_active_per_copy` violation, no retry for other errors, and exhausted retries (depends on T049, T051)
-- [ ] T053 [US4] Create `runInTransaction` and `TransactionConflictError` in `src/server/repositories/transaction.ts`, importing `server-only`, until T052 passes
-- [ ] T054 [US4] Write `tests/db/email.test.ts`: a message arrives in Mailpit, and an unreachable server returns `{ ok: false }` and logs no address, content or credentials (depends on T043, T044)
-- [ ] T055 [US4] Create `sendEmail` in `src/server/email/send.ts`, importing `server-only`, until T054 passes (depends on T046)
+- [x] T050 [P] [US4] Write `tests/unit/digits.test.ts` from the table in `contracts/shared-modules.md`, then create `src/lib/digits.ts`
+- [x] T051 [US4] Create `tests/setup/db.ts`: load `.env.test`, refuse any database whose name doesn't end in `_test`, and reset it once per run (depends on T048)
+- [x] T052 [US4] Write `tests/db/migration.test.ts` (both extensions exist) and `tests/db/transaction.test.ts`: commit, rollback on error, isolation level, a forced deadlock through raw SQL (Prisma model queries need a model, so phase 02 adds that case), a `loan_one_active_per_copy` violation, no retry for other errors, and exhausted retries (depends on T049, T051)
+- [x] T053 [US4] Create `runInTransaction` and `TransactionConflictError` in `src/server/repositories/transaction.ts`, importing `server-only`, until T052 passes
+- [x] T054 [US4] Write `tests/db/email.test.ts`: a message arrives in Mailpit, and an unreachable server returns `{ ok: false }` and logs no address, content or credentials (depends on T043, T044)
+- [x] T055 [US4] Create `sendEmail` in `src/server/email/send.ts`, importing `server-only`, until T054 passes (depends on T046)
 
 ### Quality checks
 
-- [ ] T056 [P] [US4] Write `tests/lint/rules.test.ts` with fixtures in `tests/lint/fixtures/`: every forbidden import in `Engineering/architecture.md` §4 by alias and by relative path, Nodemailer and Prisma outside their allowed files, physical utilities with and without variants, a file in `src/server/` without `server-only`, and allowed code that must pass
-- [ ] T057 [US4] Add the layer, physical-utility and `server-only` rules to `eslint.config.mjs` until T056 passes, with a complete import list per folder (research R12), and keep the fixtures out of the normal lint run
-- [ ] T058 [P] [US4] Create `tests/unit/messages.test.ts`: identical keys, no empty messages, and no bare `{x, number}` or `#` in `messages/ar.json`; include failing samples that prove the check works
-- [ ] T059 [US4] Create `.github/workflows/ci.yml` with the parallel `static`, `database` and per-engine `e2e` jobs in `contracts/environment-and-checks.md`, using read-only permissions (depends on T048, T057, T058)
-- [ ] T060 [US4] Rewrite the setup and scripts sections of `README.md` to cover every step from a clean checkout, following `quickstart.md`
+- [x] T056 [P] [US4] Write `tests/lint/rules.test.ts` with inline code samples: every forbidden import in `Engineering/architecture.md` §4 by alias and by relative path, Nodemailer and Prisma outside their allowed files, physical utilities with and without variants, a file in `src/server/` without `server-only`, and allowed code that must pass
+- [x] T057 [US4] Add the layer, physical-utility and `server-only` rules to `eslint.config.mjs` until T056 passes, with a complete import list per folder (research R12)
+- [x] T058 [P] [US4] Create `tests/unit/messages.test.ts`: identical keys, no empty messages, and no bare `{x, number}` or `#` in `messages/ar.json`; include failing samples that prove the check works
+- [x] T059 [US4] Create `.github/workflows/ci.yml` with the parallel `static`, `database` and per-engine `e2e` jobs in `contracts/environment-and-checks.md`, using read-only permissions (depends on T048, T057, T058)
+- [x] T060 [US4] Rewrite the setup and scripts sections of `README.md` to cover every step from a clean checkout, following `quickstart.md`
 
 **Checkpoint**: Lint, typecheck, unit and database tests pass locally, and each deliberate violation fails.
 

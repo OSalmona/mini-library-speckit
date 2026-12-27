@@ -24,14 +24,18 @@
 
 Every page has, in order: a skip link, a header (product name, navigation, language switcher) and one `<main>`. The current navigation item has `aria-current="page"`.
 
-## `setLocaleAction(formData)`: public action
+## `setLocaleAction(previous, formData)`: public action
+
+Called through `useActionState` (T300-R9).
 
 | Field | Rule |
 |-------|------|
 | `locale` | `ar` or `en` |
 | `returnTo` | A path on this site, starting with a single `/`; no scheme, host, `//` or backslash |
+| `scripted` | `1` when JavaScript is running; otherwise absent |
 
 - **Valid**: sets `NEXT_LOCALE` and redirects to `returnTo` with its locale replaced. Path and query are kept.
+- **Valid with `scripted`**: sets the cookie and returns `{ ok: true, data: { location } }`. The switcher then loads that address in full, because a redirect without a reload could drop `lang` and `dir` from `<html>`.
 - **Invalid `returnTo`**: sets the cookie and redirects to the home page of the chosen language.
 - **Invalid `locale`**: changes nothing and returns `{ ok: false, error: "validation", fieldErrors }`.
 

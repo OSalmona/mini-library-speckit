@@ -1,0 +1,34 @@
+{
+  "App": {
+    "name": "Mini Library",
+    "description": "Find and borrow books from Mini Library.",
+    "skipToContent": "Skip to content"
+  },
+  "Nav": {
+    "label": "Main navigation",
+    "home": "Home"
+  },
+  "Home": {
+    "title": "Welcome to Mini Library",
+    "intro": "One place to find and borrow books from our library."
+  },
+  "LanguageSwitcher": {
+    "switchTo": "العربية"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "description": "The page may have moved, or the link may be wrong.",
+    "home": "Back to the home page"
+  },
+  "Error": {
+    "title": "Something went wrong",
+    "description": "We couldn't show this page. Please try again in a moment.",
+    "retry": "Try again",
+    "home": "Back to the home page"
+  },
+  "validation": {
+    "locale": {
+      "invalid": "This language isn't available."
+    }
+  }
+}

@@ -74,7 +74,7 @@ docker-compose.yml            # db, mailpit
 .env.example
 .env.test                     # committed, local-only values
 .github/workflows/ci.yml
-vitest.config.ts
+vitest.config.mts
 playwright.config.ts
 components.json               # shadcn/ui, rtl enabled
 src/
@@ -96,7 +96,7 @@ src/
 │   ├── site-header.tsx
 │   ├── main-nav.tsx
 │   └── language-switcher.tsx
-├── i18n/{routing,request,navigation,formats}.ts
+├── i18n/{routing,request,navigation,formats,locale-path}.ts
 ├── lib/
 │   ├── action-result.ts
 │   ├── digits.ts
@@ -104,13 +104,14 @@ src/
 ├── generated/prisma/         # git-ignored
 └── server/
     ├── env.ts
+    ├── env-schema.ts         # the rules for env.ts, testable on their own
     ├── db.ts
     ├── email/send.ts
     └── repositories/transaction.ts
 tests/
 ├── unit/
 ├── db/
-├── lint/                     # fixtures that must fail lint
+├── lint/                     # code samples that must fail lint
 ├── e2e/
 └── setup/
 ```
@@ -128,7 +129,7 @@ tests/
 | Risk | Check |
 |------|-------|
 | Prisma 7 may refuse to generate a client with no models | Try it in T047; use the CLI option for schemas without models if needed. |
-| The shape of deadlock errors differs between Prisma queries and raw SQL | The database test forces a real deadlock both ways. |
+| The shape of deadlock errors differs between Prisma queries and raw SQL | The database test forces a real deadlock through raw SQL. Phase 02 repeats it with Prisma model queries, once a model exists. |
 | An error thrown in `register()` may not stop the server | Start with a missing setting; if the server stays up, exit the process explicitly. |
 | Not-found pages could return status 200 if streaming has started | An end-to-end test asserts status 404. |
 | Prisma may block `migrate reset` when an AI agent runs it | If so, ask the project owner for consent. Never bypass it silently. |

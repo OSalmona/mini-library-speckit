@@ -1,0 +1,10 @@
+// The single source of truth for tables (T400-R1). Each phase adds its own models.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

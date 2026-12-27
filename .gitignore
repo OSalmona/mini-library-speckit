@@ -12,6 +12,11 @@
 
 # testing
 /coverage
+/test-results/
+/playwright-report/
+
+# generated Prisma Client
+/src/generated/
 
 # next.js
 /.next/
@@ -42,6 +47,8 @@ next-env.d.ts
 
 # allow the env template (T700-R4)
 !.env.example
+# local-only test settings, no secrets
+!.env.test
 
 # Claude Code local files
 .claude/

@@ -1,0 +1,34 @@
+# Local development services only (T700-R1). Ports are open to this computer only.
+name: mini-library
+
+services:
+  db:
+    image: postgres:18 # T410-R2
+    environment:
+      POSTGRES_USER: mini_library
+      POSTGRES_PASSWORD: mini_library
+      POSTGRES_DB: mini_library
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # PostgreSQL 18 images keep data in a versioned folder under this path.
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mini_library -d mini_library"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:v1.35
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  db-data:

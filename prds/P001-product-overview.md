@@ -3,8 +3,8 @@
 | Field | Value |
 |-------|-------|
 | Status | Draft |
-| Version | 0.4 |
-| Last updated | 2026-12-23 |
+| Version | 0.5 |
+| Last updated | 2026-12-27 |
 | Owner | Product owner — Mini Library |
 | Depends on | — |
 
@@ -23,6 +23,9 @@ Mini Library is a small library system. Members register, find books in the cata
 | P001-D7 | Members receive **email reminders** about due and overdue books (behavior owned by P006). | Product owner (2026-12-23) |
 | P001-D8 | **Arabic is the default language** for every first-time visitor; users can switch to English. | Product owner (2026-12-23) |
 | P001-D9 | The Arabic UI shows numbers in **Arabic-Indic digits (٠-٩)**. Users may type either kind of digit. | Product owner (2026-12-23) |
+| P001-D10 | Every screen meets **WCAG 2.2 level AA**. | Product owner (2026-12-27) |
+| P001-D11 | v1 has a **light theme only**. | Product owner (2026-12-27) |
+| P001-D12 | Supported browsers are **Chrome, Edge and Firefox 111+ and Safari 16.4+**, on desktop and mobile. | Product owner (2026-12-27) |
 
 ## Problem statement
 A library needs to:
@@ -72,6 +75,9 @@ Visitor ──► Search catalogue (P003) ──► View book (P004)
 | P001-FR04 | Book data (titles, authors) is shown as entered and is not translated. |
 | P001-FR05 | A first-time visitor sees Arabic (P001-D8). |
 | P001-FR06 | Number fields (phone, National ID, ISBN, search) accept both 0-9 and ٠-٩ (P001-D9). |
+| P001-FR07 | Every screen meets WCAG 2.2 level AA in both languages (P001-D10). |
+| P001-FR08 | The app uses one light theme, whatever the device setting (P001-D11). |
+| P001-FR09 | Every screen works in the supported browsers (P001-D12). |
 
 ## Glossary
 | Term | Meaning |
@@ -95,6 +101,7 @@ None open.
 - Online payment of fines (P006-D4).
 - Reservations, hold queues and loan renewals (P005-D6).
 - E-books, more than one branch, SMS notifications.
+- A dark theme or a theme switch (P001-D11).
 
 ## Change history
 | Version | Date | Change |
@@ -103,3 +110,4 @@ None open.
 | 0.2 | 2026-12-23 | Renumbered to P001; assumptions and questions moved in. |
 | 0.3 | 2026-12-23 | Product owner decisions: Librarian role, web app with one branch, English + Arabic, email reminders. Visitors can now browse the catalogue (P002-D3). |
 | 0.4 | 2026-12-23 | Product owner decisions: Arabic default language (D8), Arabic-Indic digits (D9). |
+| 0.5 | 2026-12-27 | Product owner decisions from the phase 01 clarification: accessibility (D10, FR07), light theme only (D11, FR08), supported browsers (D12, FR09). |

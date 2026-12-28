@@ -38,6 +38,8 @@ The container files can be built and tested before these are settled.
 
 ## Planning notes
 - Daylight saving time applies in Cairo. Check that the 09:00 job follows it.
+- Caddy must **replace** `X-Forwarded-For` with the caller's address, and the app's own port must not be public. Otherwise callers can escape the login limits (T510-R7).
+- Access logs must not record query strings: verification and reset links hold a token there.
 - Write a short runbook: deploy, roll back, restore, create a librarian.
 
 ## Prompts

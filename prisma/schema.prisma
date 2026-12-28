@@ -8,3 +8,95 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum Role {
+  MEMBER
+  LIBRARIAN
+}
+
+enum Locale {
+  ar
+  en
+}
+
+// --- Better Auth tables (T500). Only its adapter uses session, account and
+// verification. The CHECK constraints are raw SQL in the migration (T400-R5).
+
+model User {
+  id               String    @id
+  name             String
+  email            String    @unique @db.Citext // BR-07
+  emailVerified    Boolean   @default(false) @map("email_verified") // BR-05
+  image            String? // required by Better Auth, unused
+  phone            String    @unique // BR-11
+  nationalId       String    @unique @map("national_id") // BR-10
+  role             Role      @default(MEMBER)
+  locale           Locale    @default(ar)
+  failedLoginCount Int       @default(0) @map("failed_login_count") // P002-D9
+  lockedUntil      DateTime? @map("locked_until") @db.Timestamptz
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  sessions         Session[]
+  accounts         Account[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  token     String   @unique
+  expiresAt DateTime @map("expires_at") @db.Timestamptz // sliding 30 minutes (T500-R7)
+  ipAddress String?  @map("ip_address") // never filled in (specs/002 research R8)
+  userAgent String?  @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  password              String? // scrypt hash (T500-R9)
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at") @db.Timestamptz
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at") @db.Timestamptz
+  scope                 String?
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  userId                String    @map("user_id")
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("account")
+}
+
+// Password-reset links only. Verification links are signed, not stored.
+model Verification {
+  id         String   @id
+  identifier String
+  value      String // the user's id
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+/// Attempts per auth flow and client address (T510-R6).
+model AuthRateLimit {
+  flow        String
+  clientIp    String   @map("client_ip")
+  windowStart DateTime @map("window_start") @db.Timestamptz
+  attempts    Int
+
+  @@id([flow, clientIp])
+  @@map("auth_rate_limit")
+}

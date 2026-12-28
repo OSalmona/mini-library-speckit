@@ -6,6 +6,18 @@ const optionalText = z
   .optional()
   .transform((value) => value || undefined);
 
+const LOCAL_HOSTS = ["localhost", "127.0.0.1"];
+
+/** An origin with no path. HTTPS, unless the host is this computer. */
+const siteAddress = z
+  .url({ protocol: /^https?$/, abort: true })
+  .refine((value) => {
+    const url = new URL(value);
+    const secure = url.protocol === "https:" || LOCAL_HOSTS.includes(url.hostname);
+    return secure && url.href === `${url.origin}/`;
+  })
+  .transform((value) => new URL(value).origin);
+
 const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
@@ -15,11 +27,11 @@ const schema = z.object({
   SMTP_PASS: optionalText,
   // "name@host" or "Display name <name@host>"
   SMTP_FROM: z.string().regex(/^(?:[^<>]*<[^<>@\s]+@[^<>@\s]+>|[^<>@\s]+@[^<>@\s]+)$/),
+  BETTER_AUTH_SECRET: z.string().min(32),
+  BETTER_AUTH_URL: siteAddress,
 });
 
 export type Env = z.infer<typeof schema>;
-
-const LOCAL_HOSTS = ["localhost", "127.0.0.1"];
 
 /** Validates settings. The error names every bad setting but never its value. */
 export function parseEnv(source: Record<string, string | undefined>): Env {

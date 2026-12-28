@@ -3,8 +3,8 @@
 | Field | Value |
 |-------|-------|
 | Status | Draft |
-| Version | 0.6 |
-| Last updated | 2026-12-25 |
+| Version | 0.8 |
+| Last updated | 2026-12-28 |
 | Owner | Product owner — Mini Library |
 | Depends on | P001 |
 
@@ -30,6 +30,8 @@ This PRD owns the decision of **how people get access**. Anyone can browse the c
 | P002-D14 | Members can change their own **email** (re-verified) and **phone**. Only a **librarian** can correct a National ID. | Product owner (2026-12-23) |
 | P002-D15 | While an account is locked, login shows the same generic message as any failed login, so it never reveals that the account exists. | Product owner (2026-12-25) |
 | P002-D16 | When a lock expires, the failed-login count starts again from zero, so the user gets 5 new attempts. | Product owner (2026-12-25) |
+| P002-D17 | A successful password reset clears any login lock and sets the failed-login count to zero. | Product owner (2026-12-28) |
+| P002-D18 | A successful password reset also marks the account's email as verified, because the link proves control of the inbox. | Product owner (2026-12-28) |
 
 ## Business rules
 
@@ -87,7 +89,7 @@ Each account has a **unique Egyptian mobile number**. Registering, or changing t
 | ID | Requirement |
 |----|-------------|
 | P002-FR15 | "Forgot password" asks for an email address. It always shows "If this email exists, we've sent a reset link", so it never reveals whether an account exists. |
-| P002-FR16 | The reset link is single-use and expires after 1 hour (P002-D13). Setting a new password ends all of that account's sessions. |
+| P002-FR16 | The reset link is single-use and expires after 1 hour (P002-D13). Setting a new password ends all of that account's sessions and clears any login lock (P002-D17) and marks the email as verified (P002-D18). |
 
 ### Logout & session
 | ID | Requirement |
@@ -141,3 +143,5 @@ None open.
 | 0.4 | 2026-12-23 | Product owner decisions: unique Egyptian phone (BR-11), link expiry, profile editing. No open items. |
 | 0.5 | 2026-12-25 | Product owner decision: scrypt added to the accepted password hashes, to match T500-R9. |
 | 0.6 | 2026-12-25 | Product owner decisions: generic message while locked (D15), 5 new attempts after a lock expires (D16). |
+| 0.7 | 2026-12-28 | Product owner decision: a password reset clears a login lock (D17, FR16). |
+| 0.8 | 2026-12-28 | Product owner decision: a password reset also verifies the email (D18, FR16). |

@@ -19,6 +19,7 @@ If code disagrees with an accepted TDR, the TDR wins until it is superseded by a
 | T410 | [Versions — Prisma 7 and PostgreSQL 18](T410-prisma-7-and-postgresql-18.md) | Pin Prisma 7 and PostgreSQL 18 instead of the latest majors | Accepted |
 | T500 | [Authentication — Better Auth](T500-authentication-better-auth.md) | Better Auth + Prisma adapter, called only from Server Actions | Accepted |
 | T510 | [Login lockout and rate limiting](T510-login-lockout-and-rate-limiting.md) | Lockout in the auth service; our own per-IP limiter in PostgreSQL | Accepted |
+| T520 | [Session refresh in the proxy and Better Auth's transactions](T520-session-refresh-and-auth-transactions.md) | The proxy extends sessions; Better Auth's adapter opens its own transactions | Accepted |
 | T600 | [Email — SMTP via Nodemailer](T600-email-smtp-nodemailer.md) | Provider-neutral SMTP; Mailpit locally | Accepted |
 | T700 | [Deployment — Docker Compose on own server](T700-deployment-docker.md) | VPS with app, db, cron, backup and Caddy containers | Accepted |
 | T800 | [Validation — Zod](T800-validation-zod.md) | Zod schemas validate all input at the boundary; errors are message keys | Accepted |

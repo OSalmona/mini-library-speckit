@@ -28,7 +28,7 @@ A visitor registers with their identity details, verifies their email, logs in a
 P002-AC1, AC2, AC3, AC4, AC6, AC7, AC9, AC11, AC12, plus the test list in T510-R10.
 
 ## Questions to settle first
-- Does a successful password reset also clear a login lock?
+- ~~Does a successful password reset also clear a login lock?~~ Yes → P002-D17.
 
 ## Planning notes
 - **Start with T500-Q1.** Prove that sign-up, sign-in, sign-out, verification, reset and session refresh all work through `auth.api.*` with no HTTP route. If one doesn't, stop work on that flow and ask the project owner.

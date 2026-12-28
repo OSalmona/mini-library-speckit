@@ -3,19 +3,18 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { withLocale } from "@/i18n/locale-path";
-import { LOCALE_COOKIE } from "@/i18n/routing";
+import { LOCALE_COOKIE, LOCALE_COOKIE_OPTIONS } from "@/i18n/routing";
 import type { ActionResult } from "@/lib/action-result";
 import { toFieldErrors } from "@/lib/schemas/errors";
 import { setLocaleSchema } from "@/lib/schemas/locale";
+import { saveLocale } from "@/server/services/users";
+import { getCurrentUser } from "@/server/session";
 
 type SetLocaleResult = ActionResult<{ location: string }>;
 
-const ONE_YEAR = 60 * 60 * 24 * 365;
-
 /**
- * PUBLIC action: anyone may choose a language, so there is no session check.
- * It calls no service because it only writes a cookie (specs/001 plan.md,
- * Complexity Tracking).
+ * PUBLIC action: anyone may choose a language. The browser remembers it, and so
+ * does the account of a logged-in user (T110-R8).
  */
 export async function setLocaleAction(
   _previous: SetLocaleResult | null,
@@ -31,14 +30,9 @@ export async function setLocaleAction(
   }
 
   const { locale, returnTo, scripted } = parsed.data;
-  // Not `Secure`: it holds nothing sensitive, and some browsers refuse secure
-  // cookies on local HTTP.
-  (await cookies()).set(LOCALE_COOKIE, locale, {
-    maxAge: ONE_YEAR,
-    path: "/",
-    sameSite: "lax",
-    httpOnly: true,
-  });
+  const user = await getCurrentUser({ extend: true });
+  if (user) await saveLocale(user.id, locale);
+  (await cookies()).set(LOCALE_COOKIE, locale, LOCALE_COOKIE_OPTIONS);
 
   const location = withLocale(returnTo, locale);
   // A redirect here would swap the page without reloading it, and <html> could

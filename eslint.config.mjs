@@ -49,24 +49,42 @@ const nextRequest = {
   message: "Services and repositories must not use Next.js request APIs (T310-R1).",
 };
 
+const betterAuth = {
+  // The address helper has no access to accounts, so anyone may use it.
+  regex: `^(better-auth|@better-auth)(/(?!core/utils/ip$)|$)|${inSrc("server/auth")}|^\\.\\./auth$`,
+  message: "Only src/server/services/auth.ts may use Better Auth (T500-R2, T510-R2).",
+};
+
 // A later block replaces an earlier one, so each lists everything it forbids.
-const layer = (files, patterns, ignores = []) => ({
+const layerWithAuth = (files, patterns, ignores = []) => ({
   files,
   ignores,
   rules: { "@typescript-eslint/no-restricted-imports": ["error", { patterns }] },
 });
+const layer = (files, patterns, ignores) =>
+  layerWithAuth(files, [...patterns, betterAuth], ignores);
 
 const layers = [
   layer(["src/**/*.{ts,tsx}"], [actions, services, repositories, db, prisma, nodemailer, email]),
   layer(["src/{app,components}/**/*.{ts,tsx}"], [repositories, db, prisma, nodemailer, email]),
   layer(["src/actions/**/*.ts"], [ui, repositories, db, prisma, nodemailer, email]),
+  // Entry points that read or extend the session (T500-R8, T520-R1).
+  layer(
+    ["src/proxy.ts", "src/server/session.ts"],
+    [ui, actions, repositories, db, prisma, nodemailer, email],
+  ),
   layer(["src/server/services/**/*.ts"], [ui, actions, db, prisma, nodemailer, nextRequest]),
+  layerWithAuth(
+    ["src/server/services/auth.ts"],
+    [ui, actions, db, prisma, nodemailer, nextRequest],
+  ),
   layer(
     ["src/server/repositories/**/*.ts"],
     [ui, actions, services, schemas, nodemailer, email, nextRequest],
   ),
-  layer(
-    ["src/server/{db,auth}.ts"],
+  layer(["src/server/db.ts"], [ui, actions, services, repositories, nodemailer, email, nextRequest]),
+  layerWithAuth(
+    ["src/server/auth.ts"],
     [ui, actions, services, repositories, nodemailer, email, nextRequest],
   ),
   layer(["src/server/email/**/*.ts"], [ui, actions, services, repositories, db, prisma]),

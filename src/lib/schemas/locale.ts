@@ -1,19 +1,17 @@
 import { z } from "zod";
 import { routing } from "@/i18n/routing";
+import { returnTo } from "./return-to";
 
-export const setLocaleSchema = z.object({
+/** The fields of every form that opens another page when it succeeds. */
+export const navigationFields = {
   locale: z.enum(routing.locales, { error: "validation.locale.invalid" }),
-  // A path on this site: one leading slash, no backslash, space or control
-  // character. Anything else means the home page.
-  returnTo: z
-    .string()
-    .max(2048)
-    .regex(/^\/(?!\/)[^\\\s\p{Cc}]*$/u)
-    .catch("/"),
+  returnTo,
   // "1" when the browser will load the new address itself.
   scripted: z
     .literal("1")
     .optional()
     .catch(undefined)
     .transform((value) => value === "1"),
-});
+};
+
+export const setLocaleSchema = z.object(navigationFields);

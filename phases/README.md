@@ -9,7 +9,7 @@ These files only decide **order and grouping**. Requirements stay in [`../prds/`
 | # | Phase | Delivers | Requirements | Depends on | Status |
 |---|-------|----------|--------------|------------|--------|
 | 01 | [Foundation](01-foundation.md) | Bilingual app shell, database, tests and CI | P001 | — | Not started |
-| 02 | [Authentication](02-authentication.md) | Register, verify email, log in, reset password | P002-FR01–FR19 | 01 | Not started |
+| 02 | [Authentication](02-authentication.md) | Register, verify email, log in, reset password | P002-FR01–FR19 | 01 | In progress |
 | 03 | [Catalogue management](03-catalogue-management.md) | Librarians add, edit and retire books and copies | P007-FR01–FR07 | 02 | Not started |
 | 04 | [Search and book details](04-search-and-book-details.md) | Anyone finds a book and sees its availability | P003, P004-FR01–FR02 | 03 | Not started |
 | 05 | [Borrowing](05-borrowing.md) | Members borrow within the rules; My Loans | P004-FR03–FR07, P005, P006-FR05 | 04 | Not started |
@@ -31,7 +31,7 @@ These files only decide **order and grouping**. Requirements stay in [`../prds/`
 
 ## How to run a phase
 
-The constitution already exists (v1.0.0), so `/speckit-constitution` isn't needed. For each phase:
+The constitution already exists (v1.1.0), so `/speckit-constitution` isn't needed. For each phase:
 
 1. Create a branch, for example `git switch -c 02-authentication`. No Spec Kit git hook is configured here, so it won't create one.
 2. Settle the phase's **Questions to settle first**. Record each answer in the PRD or TDR that owns it.
@@ -65,7 +65,7 @@ The PRDs and TDRs don't answer these. Constitution I says to raise such gaps rat
 
 | # | Question | Needed by |
 |---|----------|-----------|
-| 1 | Does a successful password reset also clear a login lock? | 02 |
+| 1 | ~~Does a successful password reset also clear a login lock?~~ Yes → P002-D17 | 02 |
 | 2 | Is a cover image an uploaded file or a URL? The database design has only `cover_url`, and no TDR covers file storage. | 03 |
 | 3 | What does the page of a **retired book** show when opened by direct link: not found, or details with "No copies available"? | 04 |
 | 4 | How does a librarian find a member (by name, email, phone or National ID)? P006-FR01 and P002-FR22 need this, but no PRD defines it. | 06 |

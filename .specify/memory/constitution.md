@@ -36,7 +36,9 @@ audited in one place. (T300, T310)
 
 - Every critical invariant MUST be backed by a database constraint as well as application logic.
 - Multi-step business operations MUST be atomic: one transaction, opened by a service through
-  `runInTransaction`, with `tx` passed to every repository call inside it.
+  `runInTransaction`, with `tx` passed to every repository call inside it. The one exception is a
+  transaction that Better Auth's adapter opens for its own tables (T500). It MUST still be a single
+  atomic transaction.
 - Transactions MUST use `READ COMMITTED` with explicit row locks, taken in the order
   `user` → `book` → `copy` → `loan`. `SERIALIZABLE` MUST NOT be used.
 - Network I/O MUST NOT happen inside a transaction.
@@ -171,4 +173,4 @@ MUST be recorded in the plan with its reason and the rejected simpler alternativ
 approved by the project owner. Exceptions to a NON-NEGOTIABLE principle require an amendment.
 `AGENTS.md` provides runtime guidance for coding agents.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-25 | **Last Amended**: 2026-12-25
+**Version**: 1.1.0 | **Ratified**: 2026-12-25 | **Last Amended**: 2026-12-28

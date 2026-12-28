@@ -148,13 +148,13 @@ erDiagram
 | `user` | Better Auth + our `additionalFields` (T500-R5) | One row per person: members and librarians. |
 | `session` | Better Auth | Logged-in sessions. Sliding 30-minute expiry (T500-R7). Deleted with the user (`ON DELETE CASCADE`). |
 | `account` | Better Auth | The credential (email and password hash) for each user (T500-R9). `ON DELETE CASCADE`. |
-| `verification` | Better Auth | Single-use email-verification and password-reset tokens with expiry (T500-R4). No foreign key; looked up by `identifier`. |
+| `verification` | Better Auth | Single-use password-reset tokens with expiry (T500-R4), with the user's ID in `value`. No foreign key; looked up by `identifier`. Email-verification links are signed, not stored. |
 | `auth_rate_limit` | Ours | Attempts per auth flow and client IP (T510-R6). No foreign key: it counts attempts before any account is known. Old rows are deleted after 24 hours (T510-R9). |
 | `national_id_change` | Ours | Audit trail when a librarian corrects a National ID: who, whose, when (P002-FR22). The old and new values are **not** copied here, so personal data isn't duplicated. |
 
 Notes:
 - Better Auth creates `text` IDs for its own tables. Our tables use `uuid` (`gen_random_uuid()`). Foreign keys to `user.id` are therefore `text`.
-- The exact columns of `session`, `account` and `verification` follow the installed Better Auth version. Generate them with the Better Auth CLI into `schema.prisma`, then migrate (T400-R2). The diagram shows only the columns this design depends on.
+- The exact columns of `session`, `account` and `verification` follow the installed Better Auth version. Generate them with the Better Auth CLI into `schema.prisma`, then migrate (T400-R2). The diagram shows only the columns this design depends on. `session.ip_address` stays empty: address tracking is turned off, because nothing needs it.
 - `user` is a reserved word in PostgreSQL. Prisma quotes it automatically, but raw SQL in repositories must write `"user"`.
 - Phone and National ID are stored **normalised**: Arabic-Indic digits converted to 0-9, with spaces and dashes removed (P001-FR06). Zod does this before the data reaches a service (T800-R7), so the unique indexes compare like with like.
 - Users are never deleted in v1. No PRD requires account deletion.
@@ -405,20 +405,20 @@ Lock the `book` row, then all of its copy rows (`FOR UPDATE`, in `id` order to a
 ### 5.5 Users and authentication
 
 #### T10 — Register (P002-FR01–FR06)
-Better Auth's `signUpEmail` creates the `user` and `account` rows through its Prisma adapter (T500). Uniqueness of email, phone and National ID is **guaranteed by the unique indexes**. The service maps a unique-violation error (`P2002`) to the right field error (`"auth.emailExists"`, `"auth.phoneExists"`, `"auth.nationalIdExists"`; P002-AC2, AC3, AC9). The verification email is sent after the rows are committed.
+Better Auth's `signUpEmail` creates the `user` and `account` rows through its Prisma adapter (T500). Uniqueness of email, phone and National ID is **guaranteed by the unique indexes**. Better Auth hides which index refused a row, so the service looks up all three before sign-up, and again if sign-up fails, to return the right field errors (`"auth.emailExists"`, `"auth.phoneExists"`, `"auth.nationalIdExists"`; P002-AC2, AC3, AC9). The verification email is sent after the rows are committed.
 
 #### T11 — Login lockout (P002-D9, P002-D16, T510-R3)
 The failure counter is changed with **single atomic statements**, so two concurrent wrong-password attempts can never both read 4 and write 5:
 
 ```sql
--- on failure
+-- on failure; changes nothing while the account is locked
 UPDATE "user"
-   SET failed_login_count = CASE WHEN locked_until <= now() THEN 1      -- lock expired: start again
+   SET failed_login_count = CASE WHEN locked_until IS NOT NULL THEN 1   -- lock expired: start again
                                  ELSE failed_login_count + 1 END,
-       locked_until = CASE WHEN locked_until <= now() THEN NULL
-                           WHEN failed_login_count + 1 >= 5 THEN now() + interval '15 minutes'
-                           ELSE locked_until END
- WHERE id = $user;
+       locked_until = CASE WHEN locked_until IS NULL AND failed_login_count + 1 >= 5
+                           THEN now() + interval '15 minutes' END
+ WHERE id = $user AND (locked_until IS NULL OR locked_until <= now())
+RETURNING locked_until IS NOT NULL AS locked;   -- true: this failure locked it
 
 -- on success
 UPDATE "user" SET failed_login_count = 0, locked_until = NULL WHERE id = $user;

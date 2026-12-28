@@ -114,6 +114,7 @@ src/
 │       ├── errors.ts                 #   toFieldErrors()
 │       ├── books.ts
 │       └── loans.ts
+├── proxy.ts                          # Chooses the language, renews the session (T520); decides no access
 └── server/                           # server-only code
     ├── services/                     # Layer 3 — business logic
     │   ├── books.ts
@@ -124,7 +125,9 @@ src/
     │   ├── copies.ts
     │   └── loans.ts
     ├── db.ts                         # Prisma Client singleton (T400-R3)
-    ├── auth.ts                       # Better Auth instance (T500-R1)
+    ├── auth.ts                       # Better Auth instance (T500-R1); only services/auth.ts uses it
+    ├── session.ts                    # getCurrentUser(), requireMember(), requireLibrarian()
+    ├── security-log.ts               # The only events and fields that may be logged
     ├── email/                        # Nodemailer + templates (T600)
     └── env.ts                        # Zod-validated environment (T800-R10)
 prisma/
@@ -162,6 +165,7 @@ The table below spells out exactly what each folder may import.
 | `services` | ✗ | ✓ (other domains' reads only) | ✓ | ✗ (types only) | ✓ (types) |
 | `repositories` | ✗ | ✗ | ✓ | ✓ | ✗ |
 | `scripts` | ✗ | ✓ | ✗ | ✗ | ✓ |
+| `src/proxy.ts`, `src/server/session.ts` | ✗ | ✓ (the session functions of `auth`) | ✗ | ✗ | ✓ |
 
 ESLint `no-restricted-imports` rules enforce this table (T310-R12).
 Better Auth's Prisma adapter in `src/server/auth.ts` is the one allowed exception for `db` (T310-R2).
@@ -251,7 +255,7 @@ The full catalogue of transactions, with locking per operation, is in [`database
 |------|-----------|---------|-------------------------|
 | Validation error | Zod in the action or page | Missing field, bad email | `{ ok: false, error: "validation", fieldErrors }`, shown next to the field |
 | Business error | Service | Borrow limit reached | `{ ok: false, error: "loans.limitReached" }`, shown as a form message |
-| Not authenticated / not allowed | `requireMember()` / `requireLibrarian()` | Member calls a librarian action | Redirect to login, or `forbidden()` |
+| Not authenticated / not allowed | `requireMember()` / `requireLibrarian()` | Member calls a librarian action | Redirect to login, or `notFound()` for a wrong role |
 | Unexpected failure | Anywhere (thrown) | Database down | Route `error.tsx` boundary, logged without personal data (T700-R7) |
 
 All `error` values are message keys translated by next-intl (T110-R5).

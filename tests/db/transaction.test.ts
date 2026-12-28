@@ -6,15 +6,18 @@ import { runInTransaction, TransactionConflictError } from "@/server/repositorie
 // Scratch tables for this file only. They are never part of a migration.
 beforeAll(async () => {
   await db.$executeRaw`CREATE TABLE scratch (id int PRIMARY KEY, n int NOT NULL)`;
-  await db.$executeRaw`CREATE TABLE scratch_loan (copy_id int NOT NULL)`;
-  await db.$executeRaw`CREATE UNIQUE INDEX loan_one_active_per_copy ON scratch_loan (copy_id)`;
+  // In a schema of its own, because the real index has the same name.
+  await db.$executeRaw`CREATE SCHEMA scratch_space`;
+  await db.$executeRaw`CREATE TABLE scratch_space.scratch_loan (copy_id int NOT NULL)`;
+  await db.$executeRaw`CREATE UNIQUE INDEX loan_one_active_per_copy ON scratch_space.scratch_loan (copy_id)`;
 });
 beforeEach(async () => {
-  await db.$executeRaw`TRUNCATE scratch, scratch_loan`;
+  await db.$executeRaw`TRUNCATE scratch, scratch_space.scratch_loan`;
   await db.$executeRaw`INSERT INTO scratch VALUES (1, 0), (2, 0)`;
 });
 afterAll(async () => {
-  await db.$executeRaw`DROP TABLE scratch, scratch_loan`;
+  await db.$executeRaw`DROP TABLE scratch`;
+  await db.$executeRaw`DROP SCHEMA scratch_space CASCADE`;
   await db.$disconnect();
 });
 
@@ -74,10 +77,10 @@ test("retries a real deadlock until both transactions complete", async () => {
 });
 
 test("retries when two loans race for one copy", async () => {
-  await db.$executeRaw`INSERT INTO scratch_loan VALUES (7)`;
+  await db.$executeRaw`INSERT INTO scratch_space.scratch_loan VALUES (7)`;
   let runs = 0;
   await runInTransaction(async (tx) => {
-    if (++runs === 1) await tx.$executeRaw`INSERT INTO scratch_loan VALUES (7)`;
+    if (++runs === 1) await tx.$executeRaw`INSERT INTO scratch_space.scratch_loan VALUES (7)`;
   });
   expect(runs).toBe(2);
 });

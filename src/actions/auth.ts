@@ -48,7 +48,7 @@ function typed(formData: FormData, names: string[]) {
   return { values };
 }
 
-/** Opens the next page: the browser does it when scripts run (see useAuthForm). */
+/** Opens the next page: the browser does it when scripts run (see useFormAction). */
 function open(location: string, scripted: boolean): FormResult<Next> {
   revalidatePath("/", "layout"); // The header shows who is logged in (T300-R8).
   if (scripted) return { ok: true, data: { location } };

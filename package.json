@@ -14,6 +14,7 @@
     "services:up": "docker compose up --detach --wait",
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx --conditions=react-server prisma/seed.ts",
+    "db:seed:sample": "tsx --conditions=react-server prisma/seed.ts --sample-books",
     "postinstall": "prisma generate"
   },
   "dependencies": {

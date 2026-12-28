@@ -30,7 +30,8 @@
     "logIn": "Log in",
     "logOut": "Log out",
     "register": "Register",
-    "label": "Account"
+    "label": "Account",
+    "manageBooks": "Manage books"
   },
   "VerificationNotice": {
     "label": "Email confirmation",
@@ -118,6 +119,32 @@
       "weak": "Use at least 8 characters, with at least 1 letter and 1 number.",
       "tooLong": "Use 128 characters or fewer.",
       "mismatch": "The passwords don't match."
+    },
+    "title": {
+      "tooLong": "Use 300 characters or fewer."
+    },
+    "names": {
+      "tooLong": "Use 100 characters or fewer for each name.",
+      "tooMany": "Use 20 names or fewer."
+    },
+    "isbn": {
+      "invalid": "This ISBN isn't valid. Check its digits."
+    },
+    "category": {
+      "invalid": "Choose categories from the list."
+    },
+    "year": {
+      "invalid": "Enter a year from 1000 to next year."
+    },
+    "description": {
+      "tooLong": "Use 5,000 characters or fewer."
+    },
+    "coverUrl": {
+      "invalid": "Enter a full address that starts with https://"
+    },
+    "copies": {
+      "first": "Enter a whole number from 0 to 100.",
+      "more": "Enter a whole number from 1 to 100."
     }
   },
   "auth": {
@@ -129,5 +156,76 @@
     "linkInvalid": "This link is no longer valid.",
     "alreadyVerified": "Your email is already verified.",
     "emailNotSent": "We couldn't send the email. Please try again in a moment."
+  },
+  "BookFields": {
+    "title": "Title",
+    "authors": "Authors",
+    "authorsHint": "One name per line",
+    "isbn": "ISBN",
+    "isbnHint": "10 or 13 digits. Dashes and spaces are fine.",
+    "categories": "Categories",
+    "newCategories": "New categories",
+    "newCategoriesHint": "One name per line",
+    "publicationYear": "Publication year",
+    "description": "Description",
+    "coverUrl": "Cover image address",
+    "coverUrlHint": "Starts with https://",
+    "copies": "Number of copies",
+    "copiesHint": "From 0 to 100. Each copy gets its own ID."
+  },
+  "ManageBooks": {
+    "title": "Manage books",
+    "add": "Add book",
+    "searchLabel": "Title, author or ISBN",
+    "search": "Search",
+    "showRetired": "Show retired books",
+    "empty": "There are no books yet.",
+    "noMatch": "No books match your search.",
+    "copies": "Copies",
+    "onLoan": "On loan",
+    "retired": "Retired",
+    "pages": "Pages",
+    "page": "Page {page, number, integer} of {total, number, integer}",
+    "previous": "Previous",
+    "next": "Next",
+    "newTitle": "Add a book",
+    "editTitle": "Edit book",
+    "save": "Save",
+    "detailsTitle": "Book details",
+    "edit": "Edit",
+    "back": "All books",
+    "copiesTitle": "Copies",
+    "noCopies": "This book has no copies.",
+    "addCopies": "Add copies",
+    "addCopiesCount": "Copies to add",
+    "copiesAdded": "Copies added: {count, number, integer}",
+    "status": {
+      "AVAILABLE": "Available",
+      "ON_LOAN": "On loan",
+      "RETIRED": "Retired"
+    },
+    "retire": "Retire",
+    "retireCopy": "Retire copy {code}",
+    "retireCopyWarning": "This copy will no longer be lent. You can't undo this.",
+    "copyRetired": "This copy is now retired:",
+    "retireBook": "Retire book",
+    "retireBookWarning": "The book and all of its copies will be retired. You can restore the book later, but not these copies.",
+    "confirm": "Yes, retire",
+    "bookRetired": "The book is now retired.",
+    "retiredNotice": "This book is retired. Members can't find or borrow it.",
+    "restore": "Restore book",
+    "restoreHint": "The book comes back with its saved details and no copies. You can then add new ones.",
+    "restoreOffer": "This ISBN belongs to a retired book:",
+    "restoreOfferHint": "You can restore it instead. What you typed here won't be used."
+  },
+  "books": {
+    "isbnExists": "This ISBN is already in the catalogue.",
+    "isbnRetired": "This ISBN belongs to a retired book.",
+    "notFound": "This book or copy no longer exists.",
+    "retired": "This book is retired.",
+    "notRetired": "This book is already in the catalogue.",
+    "hasLoans": "A copy of this book is on loan, so the book can't be retired yet.",
+    "copyOnLoan": "This copy is on loan, so it can't be retired yet.",
+    "copyRetired": "This copy is already retired."
   }
 }

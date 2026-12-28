@@ -24,3 +24,15 @@ test("links the label, hint and translated errors to the input", () => {
 test("isn't marked invalid without errors", () => {
   expect(render()).not.toMatch(/ aria-invalid=|-error"/);
 });
+
+test("shows a multi-line field with the same links", () => {
+  const html = renderToStaticMarkup(
+    <NextIntlClientProvider locale="ar" messages={ar}>
+      <FormField name="authors" label="Authors" hint="Hint" rows={3} defaultValue={"a\nb"} />
+    </NextIntlClientProvider>,
+  );
+  const id = /<textarea[^>]* id="([^"]+)"/.exec(html)?.[1];
+  expect(html).toContain(`for="${id}"`);
+  expect(html).toContain(`aria-describedby="${id}-hint"`);
+  expect(html).toMatch(/rows="3"[^>]*>a\nb<\/textarea>/);
+});

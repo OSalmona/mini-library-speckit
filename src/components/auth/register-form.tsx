@@ -4,12 +4,12 @@ import { useLocale, useTranslations } from "next-intl";
 import { registerAction } from "@/actions/auth";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
-import { FormError, NavigationFields } from "./form-message";
-import { useAuthForm } from "./use-auth-form";
+import { FormError, NavigationFields } from "../form-message";
+import { useFormAction } from "../use-form-action";
 
 export function RegisterForm({ returnTo }: { returnTo: string }) {
   const t = useTranslations();
-  const { formRef, action, pending, scripted, formError, field } = useAuthForm(registerAction);
+  const { formRef, action, pending, scripted, formError, field } = useFormAction(registerAction);
 
   return (
     // noValidate: our own messages, in the page's language, replace the browser's.

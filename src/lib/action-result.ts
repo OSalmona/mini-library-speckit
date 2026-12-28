@@ -9,7 +9,8 @@ export type ActionResult<T = undefined> =
 /**
  * A form's result. A failure also returns what was typed, so the form keeps it
  * without JavaScript too. Never put a password in `values` (P002-FR07).
+ * `Failure` is anything else a failure tells the form.
  */
-export type FormResult<T = undefined> =
+export type FormResult<T = undefined, Failure = unknown> =
   | Extract<ActionResult<T>, { ok: true }>
-  | (Extract<ActionResult<T>, { ok: false }> & { values?: Record<string, string> });
+  | (Extract<ActionResult<T>, { ok: false }> & { values?: Record<string, string> } & Failure);

@@ -12,10 +12,16 @@ const noSubscription = () => () => {};
  * `scripted=1`, and a `location` in the result is loaded in full, so <html>
  * gets the right `lang` and `dir` when login changes the language.
  */
-export function useAuthForm<T>(
-  formAction: (previous: FormResult<T> | null, formData: FormData) => Promise<FormResult<T>>,
+export function useFormAction<T, Failure = unknown>(
+  formAction: (
+    previous: FormResult<T, Failure> | null,
+    formData: FormData,
+  ) => Promise<FormResult<T, Failure>>,
 ) {
-  const [result, action, pending] = useActionState(formAction, null);
+  const [result, action, pending] = useActionState<FormResult<T, Failure> | null, FormData>(
+    formAction,
+    null,
+  );
   // False in the server's HTML, so it is only sent when JavaScript runs.
   const scripted = useSyncExternalStore(noSubscription, () => true, () => false);
   const location = result?.ok ? locationIn(result.data) : undefined;

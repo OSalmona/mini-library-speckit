@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { Link } from "@/i18n/navigation";
+import { AccountMenu, AccountMenuFallback } from "./account-menu";
 import { LanguageSwitcher, LanguageSwitcherForm } from "./language-switcher";
 import { MainNav, MainNavLinks } from "./main-nav";
 
@@ -16,7 +17,10 @@ export async function SiteHeader() {
         <Suspense fallback={<MainNavLinks />}>
           <MainNav />
         </Suspense>
-        <div className="ms-auto">
+        <div className="ms-auto flex min-h-10 flex-wrap items-center gap-4">
+          <Suspense fallback={<AccountMenuFallback />}>
+            <AccountMenu />
+          </Suspense>
           <Suspense fallback={<LanguageSwitcherForm returnTo="/" />}>
             <LanguageSwitcher />
           </Suspense>

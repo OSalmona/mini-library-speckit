@@ -1,7 +1,14 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { setLocaleAction } from "@/actions/locale";
 
-const { set, redirect } = vi.hoisted(() => ({ set: vi.fn(), redirect: vi.fn() }));
+const { set, redirect, getCurrentUser, saveLocale } = vi.hoisted(() => ({
+  set: vi.fn(),
+  redirect: vi.fn(),
+  getCurrentUser: vi.fn(),
+  saveLocale: vi.fn(),
+}));
+vi.mock("@/server/session", () => ({ getCurrentUser }));
+vi.mock("@/server/services/users", () => ({ saveLocale }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ set }) }));
 vi.mock("next/navigation", () => ({ redirect }));
 
@@ -11,9 +18,12 @@ function submit(fields: Record<string, string>) {
   return setLocaleAction(null, formData);
 }
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  getCurrentUser.mockResolvedValue(null);
+});
 
-// This action is public by design, so there is no session or role to test.
+// This action is public by design: visitors may choose a language too.
 test("remembers the language for a year and returns to the same page", async () => {
   await submit({ locale: "en", returnTo: "/ar/books?q=x" });
   expect(set).toHaveBeenCalledExactlyOnceWith("NEXT_LOCALE", "en", {
@@ -47,4 +57,16 @@ test("changes nothing for an unknown language", async () => {
   });
   expect(set).not.toHaveBeenCalled();
   expect(redirect).not.toHaveBeenCalled();
+});
+
+test("saves the language on the account of a logged-in user", async () => {
+  getCurrentUser.mockResolvedValue({ id: "user-1" });
+  await submit({ locale: "en", returnTo: "/ar" });
+  expect(getCurrentUser).toHaveBeenCalledWith({ extend: true });
+  expect(saveLocale).toHaveBeenCalledExactlyOnceWith("user-1", "en");
+});
+
+test("saves nothing for a visitor", async () => {
+  await submit({ locale: "en", returnTo: "/ar" });
+  expect(saveLocale).not.toHaveBeenCalled();
 });

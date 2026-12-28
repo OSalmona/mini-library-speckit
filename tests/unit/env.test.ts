@@ -9,6 +9,8 @@ const valid = {
   SMTP_USER: "",
   SMTP_PASS: "",
   SMTP_FROM: "Mini Library <no-reply@localhost>",
+  BETTER_AUTH_SECRET: "a-test-secret-of-at-least-32-characters",
+  BETTER_AUTH_URL: "http://localhost:3000",
 };
 
 test("returns typed settings", () => {
@@ -31,7 +33,14 @@ test("names every bad setting without printing values", () => {
   expect(parse).not.toThrow(/hunter2|99999|topsecret/);
 });
 
-test.each(["DATABASE_URL", "SMTP_HOST", "SMTP_PORT", "SMTP_FROM"])("requires %s", (name) => {
+test.each([
+  "DATABASE_URL",
+  "SMTP_HOST",
+  "SMTP_PORT",
+  "SMTP_FROM",
+  "BETTER_AUTH_SECRET",
+  "BETTER_AUTH_URL",
+])("requires %s", (name) => {
   expect(() => parseEnv({ ...valid, [name]: undefined })).toThrow(`${name} is missing`);
   expect(() => parseEnv({ ...valid, [name]: "" })).toThrow(`${name} is missing`);
 });
@@ -41,4 +50,29 @@ test("allows a remote email server only in production", () => {
   expect(() => parseEnv(remote)).toThrow(/SMTP_HOST must be local/);
   expect(() => parseEnv({ ...remote, NODE_ENV: "test" })).toThrow(/SMTP_HOST must be local/);
   expect(parseEnv({ ...remote, NODE_ENV: "production" }).SMTP_HOST).toBe("smtp.example.com");
+});
+
+test("requires a long secret and doesn't print it", () => {
+  const parse = () => parseEnv({ ...valid, BETTER_AUTH_SECRET: "short-secret" });
+  expect(parse).toThrow(/BETTER_AUTH_SECRET is malformed/);
+  expect(parse).not.toThrow(/short-secret/);
+});
+
+test.each([
+  "http://library.example",
+  "https://library.example/app",
+  "https://library.example?x=1",
+  "ftp://localhost",
+  "library.example",
+])("rejects %s as the site address", (url) => {
+  expect(() => parseEnv({ ...valid, BETTER_AUTH_URL: url })).toThrow(
+    /BETTER_AUTH_URL is malformed/,
+  );
+});
+
+test.each([
+  ["https://library.example/", "https://library.example"],
+  ["http://127.0.0.1:3000", "http://127.0.0.1:3000"],
+])("accepts %s as the site address", (url, origin) => {
+  expect(parseEnv({ ...valid, BETTER_AUTH_URL: url }).BETTER_AUTH_URL).toBe(origin);
 });

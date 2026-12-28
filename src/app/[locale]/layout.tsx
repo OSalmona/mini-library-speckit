@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 import { SiteHeader } from "@/components/site-header";
+import { VerificationNotice } from "@/components/verification-notice";
 import { localeDirection, routing } from "@/i18n/routing";
 import { fontVariables } from "../fonts";
 import "../globals.css";
@@ -23,15 +25,28 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: LayoutProps<"/[locale]">) {
   const locale = await getLocale();
   const t = await getTranslations("App");
+  const all = await getMessages();
   // Only what client components need is sent to the browser.
-  const { Nav, LanguageSwitcher, Error, validation } = await getMessages();
+  const messages = {
+    Nav: all.Nav,
+    LanguageSwitcher: all.LanguageSwitcher,
+    Account: all.Account,
+    VerificationNotice: all.VerificationNotice,
+    Fields: all.Fields,
+    Register: all.Register,
+    Login: all.Login,
+    ForgotPassword: all.ForgotPassword,
+    ResetPassword: all.ResetPassword,
+    VerifyEmail: all.VerifyEmail,
+    Error: all.Error,
+    validation: all.validation,
+    auth: all.auth,
+  };
 
   return (
     <html lang={locale} dir={localeDirection[locale]} className={fontVariables}>
       <body className="flex min-h-dvh flex-col antialiased">
-        <NextIntlClientProvider
-          messages={{ Nav, LanguageSwitcher, Error, validation }}
-        >
+        <NextIntlClientProvider messages={messages}>
           <a
             href="#content"
             className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-10 focus:rounded-md focus:bg-background focus:px-4 focus:py-2"
@@ -39,6 +54,9 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
             {t("skipToContent")}
           </a>
           <SiteHeader />
+          <Suspense>
+            <VerificationNotice />
+          </Suspense>
           <main
             id="content"
             tabIndex={-1}

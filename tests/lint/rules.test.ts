@@ -1,5 +1,5 @@
 import { ESLint } from "eslint";
-import { describe, expect, test } from "vitest";
+import { beforeAll, describe, expect, test } from "vitest";
 
 const eslint = new ESLint();
 const RULES = ["@typescript-eslint/no-restricted-imports", "no-restricted-syntax"];
@@ -10,6 +10,9 @@ async function violations(filePath: string, code: string) {
   expect(result?.messages.filter((message) => message.fatal)).toEqual([]);
   return result!.messages.filter((message) => RULES.includes(message.ruleId ?? "")).length;
 }
+
+// Loading the configuration takes most of the time on a busy computer.
+beforeAll(() => eslint.lintText("", { filePath: "src/lib/utils.ts" }), 60_000);
 
 const importing = (path: string) => `import "server-only";\nimport { x } from "${path}";\nx();\n`;
 
@@ -47,6 +50,17 @@ describe("layer boundaries reject", () => {
     ["src/server/services/loans.ts", "nodemailer"],
     ["src/server/email/templates/due-soon.ts", "nodemailer"],
     ["src/actions/loans.ts", "nodemailer"],
+    ["src/proxy.ts", "@/server/repositories/users"],
+    ["src/proxy.ts", "@/server/auth"],
+    ["src/server/session.ts", "@/server/db"],
+    ["src/server/session.ts", "@/server/auth"],
+    ["src/actions/auth.ts", "@/server/auth"],
+    ["src/actions/auth.ts", "better-auth"],
+    ["src/app/[locale]/page.tsx", "better-auth/react"],
+    ["src/server/services/users.ts", "../auth"],
+    ["src/server/services/users.ts", "@better-auth/core/context"],
+    ["src/server/auth.ts", "@/server/services/auth"],
+    ["src/server/auth.ts", "@/server/email/send"],
   ])("%s importing %s", async (file, path) => {
     expect(await violations(file, importing(path))).toBe(1);
   });
@@ -66,6 +80,15 @@ describe("layer boundaries allow", () => {
     ["src/server/repositories/loans.ts", "@/generated/prisma/client"],
     ["src/server/email/send.ts", "nodemailer"],
     ["scripts/send-reminders.ts", "../src/server/services/reminders"],
+    ["src/proxy.ts", "@/server/services/auth"],
+    ["src/server/session.ts", "@/server/services/auth"],
+    ["src/server/session.ts", "next/headers"],
+    ["src/server/services/auth.ts", "@/server/auth"],
+    ["src/server/auth.ts", "better-auth"],
+    ["src/server/auth.ts", "@/server/db"],
+    ["src/actions/auth.ts", "@/server/services/auth"],
+    ["src/actions/auth.ts", "@/lib/schemas/auth"],
+    ["src/lib/client-ip.ts", "@better-auth/core/utils/ip"],
   ])("%s importing %s", async (file, path) => {
     expect(await violations(file, importing(path))).toBe(0);
   });

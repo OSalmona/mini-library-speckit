@@ -26,9 +26,108 @@
     "retry": "Try again",
     "home": "Back to the home page"
   },
+  "Account": {
+    "logIn": "Log in",
+    "logOut": "Log out",
+    "register": "Register",
+    "label": "Account"
+  },
+  "VerificationNotice": {
+    "label": "Email confirmation",
+    "text": "Confirm your email address to borrow books. We sent you a link.",
+    "resend": "Resend email",
+    "sent": "Email sent. Check your inbox."
+  },
+  "Fields": {
+    "name": "Full name",
+    "email": "Email",
+    "phone": "Phone number",
+    "phoneHint": "11 digits, for example 01012345678",
+    "nationalId": "National ID",
+    "nationalIdHint": "14 digits",
+    "password": "Password",
+    "newPassword": "New password",
+    "passwordHint": "At least 8 characters, with 1 letter and 1 number",
+    "confirmPassword": "Confirm password"
+  },
+  "Register": {
+    "title": "Create an account",
+    "submit": "Create account",
+    "haveAccount": "Already have an account?"
+  },
+  "Login": {
+    "title": "Log in",
+    "submit": "Log in",
+    "forgot": "Forgot your password?",
+    "noAccount": "Don't have an account?"
+  },
+  "ForgotPassword": {
+    "title": "Reset your password",
+    "intro": "Enter your email and we'll send you a link to set a new password.",
+    "submit": "Send link",
+    "sent": "If an account exists for this email, we've sent it a link. The link works for 1 hour."
+  },
+  "ResetPassword": {
+    "title": "Set a new password",
+    "submit": "Save password",
+    "done": "Your password has been changed. You can now log in with it.",
+    "newLink": "Request a new link"
+  },
+  "VerifyEmail": {
+    "title": "Confirm your email address",
+    "intro": "Press the button to confirm that this email address is yours.",
+    "submit": "Confirm",
+    "done": "Your email address is confirmed.",
+    "invalidHint": "If your email isn't confirmed yet, log in and press Resend email.",
+    "home": "Go to the home page"
+  },
+  "Emails": {
+    "verifyEmail": {
+      "subject": "Confirm your email address",
+      "intro": "Thanks for joining Mini Library. Open this link to confirm your email address:",
+      "action": "Confirm email",
+      "expiry": "The link works for 24 hours.",
+      "ignore": "If you didn't create an account, you can ignore this email."
+    },
+    "resetPassword": {
+      "subject": "Set a new password",
+      "intro": "We received a request to reset your password. Open this link to set a new one:",
+      "action": "Set a new password",
+      "expiry": "The link works for 1 hour.",
+      "ignore": "If you didn't ask for this, you can ignore this email. Your password stays the same."
+    }
+  },
   "validation": {
     "locale": {
       "invalid": "This language isn't available."
+    },
+    "required": "Fill in this field.",
+    "name": {
+      "tooLong": "Use 100 characters or fewer."
+    },
+    "email": {
+      "invalid": "Enter a valid email address."
+    },
+    "phone": {
+      "invalid": "Enter an 11-digit Egyptian mobile number that starts with 010, 011, 012 or 015."
+    },
+    "nationalId": {
+      "invalid": "Enter the 14 digits of your National ID."
+    },
+    "password": {
+      "weak": "Use at least 8 characters, with at least 1 letter and 1 number.",
+      "tooLong": "Use 128 characters or fewer.",
+      "mismatch": "The passwords don't match."
     }
+  },
+  "auth": {
+    "emailExists": "An account with this email already exists.",
+    "phoneExists": "An account with this phone number already exists.",
+    "nationalIdExists": "An account with this National ID already exists.",
+    "invalidCredentials": "Invalid email or password",
+    "tooManyAttempts": "Too many attempts. Please wait a while and try again.",
+    "linkInvalid": "This link is no longer valid.",
+    "alreadyVerified": "Your email is already verified.",
+    "emailNotSent": "We couldn't send the email. Please try again in a moment."
   }
 }

@@ -30,10 +30,17 @@ test("reports a failure without throwing or logging private data", async () => {
   vi.stubEnv("SMTP_PORT", "1"); // nothing listens here
   vi.stubEnv("SMTP_USER", "smtp-user");
   vi.stubEnv("SMTP_PASS", "smtp-pass");
-  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  const log = vi.spyOn(console, "info").mockImplementation(() => {});
 
   const { sendEmail } = await import("@/server/email/send");
-  expect(await sendEmail(message("private-subject"))).toEqual({ ok: false });
+  expect(await sendEmail({ ...message("private-subject"), accountId: "user-1" })).toEqual({
+    ok: false,
+  });
   expect(log).toHaveBeenCalledOnce();
+  expect(JSON.parse(log.mock.calls[0]![0])).toMatchObject({
+    event: "email-failed",
+    accountId: "user-1",
+    code: "ESOCKET",
+  });
   expect(JSON.stringify(log.mock.calls)).not.toMatch(/reader@|private-|smtp-/);
 });

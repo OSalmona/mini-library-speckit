@@ -18,7 +18,7 @@ export default defineConfig({
   ],
   // A production build that also contains the page.e2e.tsx pages.
   webServer: {
-    command: `pnpm build && pnpm start --port ${PORT}`,
+    command: `pnpm exec prisma migrate deploy && pnpm build && pnpm start --port ${PORT}`,
     url: `http://localhost:${PORT}/ar`,
     timeout: 300_000,
     env: {

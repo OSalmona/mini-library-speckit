@@ -15,13 +15,18 @@ You need Node.js 26 (see `.nvmrc`), pnpm 12, Docker with Compose, and internet a
 ```bash
 nvm use                  # Node version from .nvmrc
 pnpm install             # also generates the Prisma Client
-cp .env.example .env     # local settings; no changes needed
+cp .env.example .env     # local settings; fill in BETTER_AUTH_SECRET
 pnpm services:up         # starts PostgreSQL and Mailpit, and waits until they are ready
 pnpm db:migrate          # creates the database structure
+pnpm db:seed             # creates the first librarian from LIBRARIAN_* in .env
 pnpm dev                 # http://localhost:3000
 ```
 
 The app opens in Arabic. Every email it sends arrives in the local inbox at http://localhost:8025. To stop the services, run `docker compose stop`.
+
+Create `BETTER_AUTH_SECRET` with `openssl rand -base64 32`. `pnpm db:seed` is optional, and safe to run again: it changes nothing once there is a librarian.
+
+People register at `/ar/register` and log in at `/ar/login` (or `/en/…`). A session ends after 30 minutes without activity.
 
 If the app exits at startup, a setting in `.env` is missing or malformed. The message names it.
 
@@ -36,9 +41,10 @@ If the app exits at startup, a setting in `.env` is missing or malformed. The me
 | `pnpm typecheck` | Generate route types and run TypeScript |
 | `pnpm test:unit` | Unit, message and lint-rule tests; needs no services |
 | `pnpm test:db` | Database and email tests; needs the services |
-| `pnpm test:e2e` | End-to-end tests in Chromium, Firefox and WebKit |
+| `pnpm test:e2e` | End-to-end tests in Chromium, Firefox and WebKit; needs the services |
 | `pnpm services:up` | Start PostgreSQL and Mailpit |
 | `pnpm db:migrate` | Apply migrations, or create one after a schema change |
+| `pnpm db:seed` | Create the first librarian account |
 
 Before the first end-to-end run, install the browsers with `pnpm exec playwright install --with-deps`.
 

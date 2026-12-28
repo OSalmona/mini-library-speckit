@@ -11,6 +11,7 @@ export function getFormats(locale: AppLocale) {
   return {
     number: {
       integer: { maximumFractionDigits: 0, numberingSystem },
+      year: { maximumFractionDigits: 0, useGrouping: false, numberingSystem },
     },
     dateTime: {
       dateLong: { dateStyle: "long", numberingSystem },

@@ -61,3 +61,12 @@ export async function browserOf(userId: string): Promise<Headers> {
     cookie: `better-auth.session_token=${encodeURIComponent(`${token}.${signature}`)}`,
   });
 }
+
+/** The librarian of the browser tests. tests/setup/e2e-librarian.ts creates it. */
+export const e2eLibrarian = {
+  email: "librarian@e2e.example.com",
+  password: "librarian-e2e-1",
+};
+
+/** A book with one copy, which is always on loan. */
+export const e2eLoanedBook = { isbn: "9780000000002", title: "Always on loan" };

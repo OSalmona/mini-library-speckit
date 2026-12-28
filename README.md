@@ -26,6 +26,8 @@ The app opens in Arabic. Every email it sends arrives in the local inbox at http
 
 Create `BETTER_AUTH_SECRET` with `openssl rand -base64 32`. `pnpm db:seed` is optional, and safe to run again: it changes nothing once there is a librarian.
 
+Librarians manage books at `/ar/manage/books` (or `/en/…`). `pnpm db:seed:sample` adds sample books for development, after the librarian exists. It refuses to run in production.
+
 People register at `/ar/register` and log in at `/ar/login` (or `/en/…`). A session ends after 30 minutes without activity.
 
 If the app exits at startup, a setting in `.env` is missing or malformed. The message names it.
@@ -45,6 +47,7 @@ If the app exits at startup, a setting in `.env` is missing or malformed. The me
 | `pnpm services:up` | Start PostgreSQL and Mailpit |
 | `pnpm db:migrate` | Apply migrations, or create one after a schema change |
 | `pnpm db:seed` | Create the first librarian account |
+| `pnpm db:seed:sample` | Add sample books, for development only |
 
 Before the first end-to-end run, install the browsers with `pnpm exec playwright install --with-deps`.
 

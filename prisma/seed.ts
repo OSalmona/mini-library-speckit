@@ -10,9 +10,12 @@ import {
   newPasswordField,
   phoneField,
 } from "@/lib/schemas/auth";
+import { sampleBooks } from "./sample-books";
 
 // Creates the first librarian (P002-D11, T500-R10): pnpm db:seed
 // Safe to run again: it does nothing once there is a librarian.
+// With --sample-books it adds books for development instead (T400-R8):
+// pnpm db:seed:sample
 
 const settings = z.object({
   LIBRARIAN_NAME: nameField,
@@ -29,8 +32,28 @@ const settings = z.object({
 /** A problem to show as it is, without a stack trace. */
 class SetupError extends Error {}
 
-async function seed() {
-  if (existsSync(".env")) process.loadEnvFile(".env");
+/** Books that already exist are skipped, so this is safe to run again too. */
+async function seedSampleBooks() {
+  if (process.env.NODE_ENV === "production") {
+    throw new SetupError("Sample books can't be added in production.");
+  }
+  const { db } = await import("@/server/db");
+  const { createBook } = await import("@/server/services/books");
+  try {
+    const librarian = await db.user.findFirst({ where: { role: "LIBRARIAN" } });
+    if (!librarian) throw new SetupError("Create the librarian first: pnpm db:seed");
+    let added = 0;
+    for (const { categories, ...book } of sampleBooks) {
+      const input = { ...book, categoryIds: [], newCategories: categories };
+      if ((await createBook(librarian, input)).ok) added++;
+    }
+    return `Sample books added: ${added}. Already there: ${sampleBooks.length - added}.`;
+  } finally {
+    await db.$disconnect();
+  }
+}
+
+async function seedLibrarian() {
   // These read the settings when they load, so they must come after .env.
   const { db } = await import("@/server/db");
   const { findTakenIdentity } = await import("@/server/repositories/users");
@@ -93,6 +116,11 @@ async function seed() {
   }
 }
 
+async function seed() {
+  if (existsSync(".env")) process.loadEnvFile(".env");
+  return process.argv.includes("--sample-books") ? seedSampleBooks() : seedLibrarian();
+}
+
 seed().then(
   (message) => console.log(message),
   (error: unknown) => {
@@ -100,7 +128,7 @@ seed().then(
     console.error(
       error instanceof SetupError
         ? error.message
-        : `The librarian wasn't created: ${error instanceof Error ? error.name : "unknown error"}`,
+        : `Nothing more was added: ${error instanceof Error ? error.name : "unknown error"}`,
     );
     process.exitCode = 1;
   },

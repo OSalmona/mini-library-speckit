@@ -13,6 +13,7 @@ A librarian adds, edits and retires books and copies by hand, so there is a cata
 - **P007-FR01–FR04**: add a book, reject a duplicate ISBN, add copies, edit details (BR-08).
 - **P007-FR05–FR06**: retire a copy or a book, but not while on loan.
 - **P007-FR07**: librarians only.
+- **P007-FR17**: restore a retired book.
 - A librarian list of books, so they can find one to edit.
 - Sample books in the seed (T400-R8).
 - Tables: `book`, `category`, `book_category`, `copy`, `loan`.
@@ -24,10 +25,10 @@ The `loan` table arrives here, with its constraints, because the retire checks a
 - ISBN auto-fill and CSV import (P007-FR08–FR16): phase 08.
 
 ## Acceptance
-P007-AC2, AC6, AC7. P007-AC1 is completed in phase 04, because it checks the search results.
+P007-AC2, AC6, AC7, AC8. P007-AC1 is completed in phase 04, because it checks the search results.
 
 ## Questions to settle first
-- Is a cover image an uploaded file or a URL? Uploads need a new TDR for storage.
+- ~~Is a cover image an uploaded file or a URL?~~ A web address → P007-D8.
 
 ## Planning notes
 - Write `search_text` from the first insert, using `normaliseForSearch()` (T200-R10), so phase 04 needs no backfill.
@@ -37,7 +38,7 @@ P007-AC2, AC6, AC7. P007-AC1 is completed in phase 04, because it checks the sea
 ## Prompts
 
 ```text
-/speckit-specify Phase 03 Catalogue Management, from phases/03-catalogue-management.md and prds/P007-catalogue-management.md. Cover P007-FR01 to P007-FR07: librarians add and edit books, add copies, and retire copies and books. Inherit the acceptance criteria listed in the phase file and cite IDs. Exclude everything under "Not in this phase".
+/speckit-specify Phase 03 Catalogue Management, from phases/03-catalogue-management.md and prds/P007-catalogue-management.md. Cover P007-FR01 to P007-FR07 and FR17: librarians add and edit books, add copies, and retire copies and books. Inherit the acceptance criteria listed in the phase file and cite IDs. Exclude everything under "Not in this phase".
 ```
 
 ```text

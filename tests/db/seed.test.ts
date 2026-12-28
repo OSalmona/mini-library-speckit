@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { afterAll, beforeEach, expect, test } from "vitest";
 import { db } from "@/server/db";
 import { signIn } from "@/server/services/auth";
+import { sampleBooks } from "../../prisma/sample-books";
 import { createAccount, newIdentity, newIp } from "../setup/accounts";
 
 beforeEach(async () => {
@@ -9,22 +10,23 @@ beforeEach(async () => {
 });
 afterAll(() => db.$disconnect());
 
-/** Runs the real command. Settings given here win over a developer's .env. */
-function seed(details: Partial<ReturnType<typeof newIdentity>> = {}, locale = "") {
-  const { status, stdout, stderr } = spawnSync("pnpm", ["--silent", "db:seed"], {
+/** Runs a real command. Settings given here win over a developer's .env. */
+function run(command: string, settings: Partial<NodeJS.ProcessEnv>) {
+  const { status, stdout, stderr } = spawnSync("pnpm", ["--silent", command], {
     encoding: "utf8",
-    env: {
-      ...process.env,
-      LIBRARIAN_NAME: details.name ?? "",
-      LIBRARIAN_EMAIL: details.email ?? "",
-      LIBRARIAN_PHONE: details.phone ?? "",
-      LIBRARIAN_NATIONAL_ID: details.nationalId ?? "",
-      LIBRARIAN_PASSWORD: details.password ?? "",
-      LIBRARIAN_LOCALE: locale,
-    },
+    env: { ...process.env, ...settings },
   });
   return { status, output: stdout + stderr };
 }
+const seed = (details: Partial<ReturnType<typeof newIdentity>> = {}, locale = "") =>
+  run("db:seed", {
+    LIBRARIAN_NAME: details.name ?? "",
+    LIBRARIAN_EMAIL: details.email ?? "",
+    LIBRARIAN_PHONE: details.phone ?? "",
+    LIBRARIAN_NATIONAL_ID: details.nationalId ?? "",
+    LIBRARIAN_PASSWORD: details.password ?? "",
+    LIBRARIAN_LOCALE: locale,
+  });
 const librarians = () => db.user.findMany({ where: { role: "LIBRARIAN" } });
 
 test("creates one verified librarian who can log in, once", { timeout: 30_000 }, async () => {
@@ -65,4 +67,39 @@ test("fails clearly when a member has the email", { timeout: 30_000 }, async () 
   expect(output).toMatch(/LIBRARIAN_EMAIL already belongs to another account/);
   expect(output).not.toContain(member.email);
   expect(await librarians()).toEqual([]);
+});
+
+const isbns = sampleBooks.map(({ isbn }) => isbn);
+const samples = () =>
+  db.book.findMany({
+    where: { isbn: { in: isbns } },
+    include: { copies: true, categories: true },
+    orderBy: { isbn: "asc" },
+  });
+
+test("adds sample books in both languages, once (FR-022)", { timeout: 30_000 }, async () => {
+  expect(run("db:seed:sample", {})).toMatchObject({
+    status: 1,
+    output: expect.stringContaining("pnpm db:seed"), // needs a librarian first
+  });
+  expect(await samples()).toEqual([]);
+
+  await createAccount({ role: "LIBRARIAN" });
+  expect(run("db:seed:sample", {})).toMatchObject({ status: 0 });
+  const first = await samples();
+  expect(first).toHaveLength(isbns.length);
+  expect(first.some(({ title }) => /\p{Script=Arabic}/u.test(title))).toBe(true);
+  expect(first.some(({ title }) => /[a-z]/i.test(title))).toBe(true);
+  expect(first.every(({ copies, categories }) => copies.length + categories.length > 0)).toBe(true);
+
+  expect(run("db:seed:sample", {})).toMatchObject({ status: 0 });
+  expect(await samples()).toEqual(first);
+});
+
+test("never adds sample books in production", { timeout: 30_000 }, async () => {
+  const before = await db.book.count();
+  const { status, output } = run("db:seed:sample", { NODE_ENV: "production" });
+  expect(status).toBe(1);
+  expect(output).toMatch(/production/);
+  expect(await db.book.count()).toBe(before);
 });

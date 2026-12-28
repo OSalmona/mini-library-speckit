@@ -206,6 +206,11 @@ Notes:
 | `CHECK (attempts > 0)` | `auth_rate_limit` | T200-R2 |
 | `UNIQUE (isbn)` | `book` | BR-08 |
 | `UNIQUE (code)` | `copy` | BR-08: unique copy ID |
+| `CHECK (isbn ~ '^97[89][0-9]{10}$')` | `book` | BR-08: always the 13 digits |
+| `CHECK (title <> '')`, `CHECK (authors IS NOT NULL AND cardinality(authors) > 0)`, `CHECK (publication_year >= 1000)` | `book` | P007-FR01 |
+| `CHECK (cover_url LIKE 'https://%')` | `book` | P007-D8 |
+| `CHECK (name <> '')` | `category` | T200-R2 |
+| `CHECK (code ~ '^C-[0-9]{6,}$')` | `copy` | BR-08 |
 | `UNIQUE (name)` on `citext` | `category` | No duplicate categories |
 | **Partial unique index `loan_one_active_per_copy` on `loan (copy_id) WHERE returned_at IS NULL`** | `loan` | **A copy is on at most one active loan** (T200-R3, P005-FR09) |
 | `CHECK ((status = 'RETURNED') = (returned_at IS NOT NULL))` | `loan` | Status and return date never disagree |
@@ -227,6 +232,7 @@ The partial index, the `CHECK` constraints, `citext` and `pg_trgm` can't be expr
 | `book (title)`, `book (created_at)` | Sorting by title A–Z or newest (P003-FR08) |
 | `book_category (category_id, book_id)` | Category filter (P003-FR07); the primary key covers the reverse direction |
 | `copy (book_id) WHERE retired_at IS NULL` | Copy counts and choosing a copy to lend |
+| `copy (book_id)` | The librarian's list of every copy, retired ones included |
 | `loan (member_id) WHERE returned_at IS NULL` | Active-loan count (BR-01), overdue check (BR-09), My Loans |
 | `loan (due_date) WHERE returned_at IS NULL` | The daily reminder job (P006-FR10, FR11) |
 | `loan (member_id, borrowed_at)` | Loan history |
@@ -273,6 +279,7 @@ Loans and fines are where data correctness matters most: a copy must never be le
 | T9 | CSV import | Books | `books.importCsv` | **Yes** (one transaction) | `isbn` unique, `ON CONFLICT` |
 | T10 | Register | Users | `auth.register` | Better Auth adapter | Unique indexes on email, phone, National ID |
 | T11 | Failed or successful login (lockout) | Users | `auth.signIn` | Single statement | Atomic `UPDATE … SET failed_login_count = failed_login_count + 1` |
+| T12 | Restore a retired book | Books | `books.restoreBook` | Single statement | Conditional `UPDATE … WHERE retired_at IS NOT NULL` |
 | T12 | Change phone or email | Users | `users.updateContact` | Single statement | Unique indexes |
 | T13 | Librarian corrects a National ID | Users | `users.changeNationalId` | **Yes** | Unique index; audit row in the same transaction |
 | T14 | Count an auth attempt (rate limit) | Users | Called inside the `auth.*` functions | Single statement | Atomic `INSERT … ON CONFLICT DO UPDATE … RETURNING` |
@@ -371,8 +378,9 @@ Returned loans fall out of step 1 automatically (P006-FR13).
 ### 5.4 Books and catalogue
 
 #### T5 — Add a book (P007-FR01–FR03)
-One transaction: insert `book` (with `search_text`), upsert each `category` by name (`ON CONFLICT (name) DO NOTHING`), insert the `book_category` rows, then insert N `copy` rows.
-If the ISBN is taken, `UNIQUE (isbn)` fails and the service returns `"books.isbnExists"` (P007-FR02). A pre-check gives a friendlier message, but the constraint is what guarantees uniqueness when two librarians save the same ISBN at once.
+One transaction: insert `book` (with `search_text`, `ON CONFLICT (isbn) DO NOTHING`), upsert each `category` by name (`ON CONFLICT (name) DO NOTHING`), insert the `book_category` rows, then insert N `copy` rows.
+If the ISBN is taken, nothing is inserted and the service returns `"books.isbnExists"` (P007-FR02), or `"books.isbnRetired"` with an offer to restore the book if it is retired (P007-FR17). The unique index guarantees this when two librarians save the same ISBN at once, so there is no pre-check.
+Categories are inserted in name order, so two librarians adding the same new ones can't deadlock. The database gives each copy its `code` with `next_copy_code()`, from a sequence, so an ID is never reused. Gaps are normal.
 The ISBN auto-fill lookup (P007-FR08) happens **before** this transaction, while the librarian is reviewing the form, never inside it.
 
 #### T6 — Add copies (P007-FR03)
@@ -393,6 +401,9 @@ T1 locks the same copy row before lending it, so a borrow and a retire of the sa
 
 #### T8 — Retire a book (P007-FR06)
 Lock the `book` row, then all of its copy rows (`FOR UPDATE`, in `id` order to avoid deadlocks). Reject if any copy has an active loan. Otherwise set `retired_at` on the book and on all of its copies in the same transaction.
+
+#### T12 — Restore a book (P007-FR17)
+One conditional statement clears `retired_at` on the book, so no lock is needed (T210-R5). Its copies stay retired (P007-D9). If no row changes, the book isn't retired or doesn't exist.
 
 #### T9 — CSV import (P007-FR11–FR16, T800-R9)
 - **Before the transaction:** the whole file is parsed and every row validated with the Zod row schema. The preview (P007-FR12) is built from that result. The preview is not stored in the database: on **Confirm**, the file is parsed and validated again, so the import never trusts data saved earlier.

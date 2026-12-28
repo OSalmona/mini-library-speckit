@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { verifyEmailAction } from "@/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { FormError } from "./form-message";
+import { FormError } from "../form-message";
 
 /** Only pressing the button changes the account, never opening the link (T300-R12). */
 export function VerifyEmailForm({ token }: { token?: string }) {

@@ -38,9 +38,12 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
     ForgotPassword: all.ForgotPassword,
     ResetPassword: all.ResetPassword,
     VerifyEmail: all.VerifyEmail,
+    BookFields: all.BookFields,
+    ManageBooks: all.ManageBooks,
     Error: all.Error,
     validation: all.validation,
     auth: all.auth,
+    books: all.books,
   };
 
   return (

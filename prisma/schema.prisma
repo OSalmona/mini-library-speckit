@@ -38,6 +38,8 @@ model User {
   updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
   sessions         Session[]
   accounts         Account[]
+  loans            Loan[]    @relation("member")
+  recordedReturns  Loan[]    @relation("returnedBy")
 
   @@map("user")
 }
@@ -99,4 +101,82 @@ model AuthRateLimit {
 
   @@id([flow, clientIp])
   @@map("auth_rate_limit")
+}
+
+// --- Catalogue (P007) and loans (P005). The CHECK constraints, the partial and
+// trigram indexes and next_copy_code() are raw SQL in the migration (T400-R5).
+
+enum LoanStatus {
+  ACTIVE
+  RETURNED
+}
+
+model Book {
+  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  isbn            String         @unique // BR-08, always the 13 digits
+  title           String
+  authors         String[]
+  publicationYear Int?           @map("publication_year")
+  description     String?
+  coverUrl        String?        @map("cover_url") // P007-D8
+  searchText      String         @map("search_text") // from normaliseForSearch() (T200-R10)
+  retiredAt       DateTime?      @map("retired_at") @db.Timestamptz // T200-R7
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  categories      BookCategory[]
+  copies          Copy[]
+
+  @@index([title])
+  @@index([createdAt])
+  @@map("book")
+}
+
+model Category {
+  id    String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name  String         @unique @db.Citext
+  books BookCategory[]
+
+  @@map("category")
+}
+
+model BookCategory {
+  bookId     String   @map("book_id") @db.Uuid
+  categoryId String   @map("category_id") @db.Uuid
+  book       Book     @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@id([bookId, categoryId])
+  @@index([categoryId, bookId])
+  @@map("book_category")
+}
+
+model Copy {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code      String    @unique @default(dbgenerated("next_copy_code()")) // BR-08, never reused
+  bookId    String    @map("book_id") @db.Uuid
+  retiredAt DateTime? @map("retired_at") @db.Timestamptz // T200-R7
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  book      Book      @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  loans     Loan[]
+
+  @@index([bookId])
+  @@map("copy")
+}
+
+// Phase 05 creates loans. Until then they are only read.
+model Loan {
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  memberId     String     @map("member_id")
+  copyId       String     @map("copy_id") @db.Uuid
+  status       LoanStatus @default(ACTIVE)
+  borrowedAt   DateTime   @default(now()) @map("borrowed_at") @db.Timestamptz
+  dueDate      DateTime   @map("due_date") @db.Date // a Cairo date (T200-R5)
+  returnedAt   DateTime?  @map("returned_at") @db.Timestamptz
+  returnedById String?    @map("returned_by_id")
+  member       User       @relation("member", fields: [memberId], references: [id], onDelete: Restrict)
+  copy         Copy       @relation(fields: [copyId], references: [id], onDelete: Restrict)
+  returnedBy   User?      @relation("returnedBy", fields: [returnedById], references: [id], onDelete: Restrict)
+
+  @@index([memberId, borrowedAt])
+  @@map("loan")
 }

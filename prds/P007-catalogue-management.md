@@ -3,8 +3,8 @@
 | Field | Value |
 |-------|-------|
 | Status | Draft |
-| Version | 0.3 |
-| Last updated | 2026-12-23 |
+| Version | 0.4 |
+| Last updated | 2026-12-28 |
 | Owner | Product owner — Mini Library |
 | Depends on | P001 (Librarian role) |
 
@@ -21,6 +21,8 @@ This PRD owns the decision of **how books and copies get into the system**. Libr
 | P007-D5 | ISBN auto-fill uses **Open Library**, falling back to **Google Books** when Open Library finds nothing. | Product owner (2026-12-23) |
 | P007-D6 | A CSV row whose ISBN already exists **adds copies** and never changes the book's details. | Product owner (2026-12-23) |
 | P007-D7 | A CSV import may contain at most **10,000 rows**. | Product owner (2026-12-23) |
+| P007-D8 | A cover image is a **web address**. Files are not uploaded or stored. | Product owner (2026-12-28) |
+| P007-D9 | A retired **book can be restored** when a librarian adds its ISBN again. Its retired copies stay retired. | Product owner (2026-12-28) |
 
 ## Business rules
 
@@ -43,13 +45,14 @@ This PRD owns the decision of **how books and copies get into the system**. Libr
 ### Manual management
 | ID | Requirement |
 |----|-------------|
-| P007-FR01 | A librarian adds a book with **title**, **author(s)** and **ISBN** (required), and optionally one or more categories (P003-D8), publication year, description and cover image. |
-| P007-FR02 | A book with an ISBN that already exists is rejected (BR-08). |
+| P007-FR01 | A librarian adds a book with **title**, **author(s)** and **ISBN** (required), and optionally one or more categories (P003-D8), publication year, description and cover image address (P007-D8). |
+| P007-FR02 | A book with an ISBN that already exists is rejected (BR-08). If that book is retired, the librarian is offered to restore it (P007-FR17). |
 | P007-FR03 | A librarian adds N copies to a book, and each copy gets a unique copy ID. |
 | P007-FR04 | A librarian can edit book details at any time. |
 | P007-FR05 | A librarian can retire a copy, but not while it's on an active loan. |
 | P007-FR06 | A librarian can retire a book only when none of its copies are on loan. Retired books disappear from search (P003-FR12). |
 | P007-FR07 | Only librarians can open catalogue management. |
+| P007-FR17 | A librarian can restore a retired book. It keeps its details and loan history, its retired copies stay retired, and new copies can be added (P007-D9). |
 
 ### ISBN auto-fill
 | ID | Requirement |
@@ -76,6 +79,7 @@ This PRD owns the decision of **how books and copies get into the system**. Libr
 - **P007-AC5** — **Given** a CSV row whose ISBN already exists with `copies = 2`, **then** 2 copies are added to the existing book.
 - **P007-AC6** — **Given** a copy is on loan, **when** I try to retire it, **then** it's rejected.
 - **P007-AC7** — **Given** I'm a member, **when** I open a catalogue management URL, **then** access is denied.
+- **P007-AC8** — **Given** a retired book with ISBN X, **when** I add a book with ISBN X, **then** I'm offered to restore it, and after restoring it has 0 copies until I add new ones.
 
 ## Assumptions
 None open.
@@ -92,3 +96,4 @@ None open.
 | 0.1 | 2026-12-23 | Created during the PRD review to fill the "where do books come from" gap. |
 | 0.2 | 2026-12-23 | Product owner decisions: in-app management, CSV import, ISBN auto-fill, soft delete. Status moved to Draft. |
 | 0.3 | 2026-12-23 | Product owner decisions: Open Library + Google Books (D5), CSV adds copies only (D6), 10,000-row limit (D7). No open items. |
+| 0.4 | 2026-12-28 | Product owner decisions from the phase 03 specification: cover image as a web address (D8), restoring a retired book (D9, FR17, AC8). |

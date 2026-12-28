@@ -5,13 +5,13 @@ import { resetPasswordAction } from "@/actions/auth";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Link } from "@/i18n/navigation";
-import { FormError } from "./form-message";
-import { useAuthForm } from "./use-auth-form";
+import { FormError } from "../form-message";
+import { useFormAction } from "../use-form-action";
 
 /** Without a token, or once the link is refused, it offers a new link. */
 export function ResetPasswordForm({ token }: { token?: string }) {
   const t = useTranslations();
-  const { formRef, action, pending, result, formError, field } = useAuthForm(resetPasswordAction);
+  const { formRef, action, pending, result, formError, field } = useFormAction(resetPasswordAction);
 
   if (result?.ok) {
     return (
